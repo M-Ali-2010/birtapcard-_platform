@@ -3,6 +3,7 @@ import type { PublicCategory, PublicProduct, RestaurantOrderStatus } from './typ
 export const MENU_COPY = {
   uz: {
     language: 'Tilni tanlang', menu: 'Menyu', table: 'Stol', offline: 'Internetga ulanmagan. Menyuni ko‘rishda davom etishingiz mumkin.',
+    callWaiter: 'Ofitsiantni chaqirish', waiterDemoNotice: 'Demo: hozircha ofitsiantga bildirishnoma yuborilmaydi.',
     orderStatus: 'Buyurtma holati', myOrders: 'Buyurtmalarim', search: 'Taom yoki masalliqni qidiring', clearSearch: 'Qidiruvni tozalash',
     allergens: 'Allergenlar:', categories: 'Taom toifalari', popular: 'Mashhur', fresh: 'Yangi', add: 'Buyurtmaga', remove: 'Olib tashlash',
     noResults: 'Hech narsa topilmadi', emptyMenu: 'Menyu tez orada yangilanadi', trySearch: 'Qidiruv so‘zini o‘zgartiring yoki allergen filtrlarini olib tashlang.',
@@ -28,6 +29,7 @@ export const MENU_COPY = {
   },
   ru: {
     language: 'Выберите язык', menu: 'Меню', table: 'Стол', offline: 'Нет подключения к интернету. Меню доступно для просмотра.',
+    callWaiter: 'Позвать официанта', waiterDemoNotice: 'Демо: вызов пока не отправляется официанту.',
     orderStatus: 'Статус заказа', myOrders: 'Мои заказы', search: 'Найти блюдо или ингредиент', clearSearch: 'Очистить поиск',
     allergens: 'Исключить:', categories: 'Категории меню', popular: 'Хит', fresh: 'Новинка', add: 'В заказ', remove: 'Убрать',
     noResults: 'Ничего не найдено', emptyMenu: 'Меню скоро появится', trySearch: 'Попробуйте изменить запрос или сбросить фильтры аллергенов.',
@@ -53,6 +55,7 @@ export const MENU_COPY = {
   },
   en: {
     language: 'Choose language', menu: 'Menu', table: 'Table', offline: 'You are offline. You can still browse the menu.',
+    callWaiter: 'Call waiter', waiterDemoNotice: 'Demo: this button does not notify the staff yet.',
     orderStatus: 'Order status', myOrders: 'My orders', search: 'Search dishes or ingredients', clearSearch: 'Clear search',
     allergens: 'Exclude:', categories: 'Menu categories', popular: 'Popular', fresh: 'New', add: 'Add to order', remove: 'Remove',
     noResults: 'No results found', emptyMenu: 'The menu will be available soon', trySearch: 'Try another search or clear the allergen filters.',

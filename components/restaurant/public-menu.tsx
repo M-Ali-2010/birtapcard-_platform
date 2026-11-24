@@ -53,6 +53,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [cartOpen, setCartOpen] = useState(false)
+  const [waiterDemoNoticeOpen, setWaiterDemoNoticeOpen] = useState(false)
   const [ordersSheetOpen, setOrdersSheetOpen] = useState(false)
   const [activeOrder, setActiveOrder] = useState<GuestOrderSummary | null>(null)
   const [allOrders, setAllOrders] = useState<GuestOrderSummary[]>([])
@@ -403,7 +404,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
       )}
 
       {/* Шапка меню */}
-      <header className="rm-head">
+      <header className={'rm-head' + (slug === 'plov-city' ? ' rm-head--waiter-demo' : '')}>
         {menu.restaurant.cover_url && (
           <div
             className="rm-cover"
@@ -467,6 +468,30 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             <div className="rm-address">
               <Icon name="branches" size={15} />
               <span>{menu.restaurant.address}</span>
+            </div>
+          )}
+
+          {slug === 'plov-city' && (
+            <div className="rm-waiter-call">
+              <button
+                className="rm-waiter-call-button"
+                type="button"
+                onClick={() => setWaiterDemoNoticeOpen(true)}
+                aria-expanded={waiterDemoNoticeOpen}
+                aria-controls="waiter-demo-notice"
+              >
+                <Icon name="bell" size={17} />
+                <span>{copy.callWaiter}</span>
+              </button>
+              {waiterDemoNoticeOpen && (
+                <div className="rm-waiter-demo-notice" id="waiter-demo-notice" role="status" aria-live="polite">
+                  <Icon name="info" size={16} />
+                  <span>{copy.waiterDemoNotice}</span>
+                  <button type="button" onClick={() => setWaiterDemoNoticeOpen(false)} aria-label={copy.close}>
+                    <Icon name="close" size={15} />
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
