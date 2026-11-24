@@ -438,7 +438,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   const hasPendingOrder = Boolean(sessionValue.pendingRequestId)
 
   return (
-    <main className="rm-page">
+    <main className={'rm-page' + (menu.restaurant.slug === 'plov-city' ? ' rm-page--national' : '')}>
       <header className="rm-head">
         {menu.restaurant.cover_url && (
           <div
@@ -452,7 +452,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             {menu.restaurant.logo_url && !failedImages.logo
               ? <Image src={menu.restaurant.logo_url} alt="" width={48} height={48} unoptimized onError={() => setFailedImages((images) => ({ ...images, logo: true }))} />
               : <span className="rm-mark" aria-hidden="true">{menu.restaurant.name.slice(0, 1)}</span>}
-            <span>МЕНЮ <i aria-hidden="true" /> СТОЛ {menu.table.table_number}</span>
+            <span>Меню <i aria-hidden="true" /> Стол {menu.table.table_number}</span>
           </div>
           <h1>{menu.restaurant.name}</h1>
           {menu.restaurant.description && <p>{menu.restaurant.description}</p>}
