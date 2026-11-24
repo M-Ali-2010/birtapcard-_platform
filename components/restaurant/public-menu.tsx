@@ -341,7 +341,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   }
 
   return (
-    <main className={'rm-page' + (menu.restaurant.slug === 'plov-city' ? ' rm-page--national' : '')}>
+    <main className={'rm-page' + (menu.restaurant.slug === 'plov-city' ? ' rm-page--national rm-page--lacquer' : '')}>
       {/* Офлайн баннер */}
       {!isOnline && (
         <div className="rm-offline-banner" role="alert">
