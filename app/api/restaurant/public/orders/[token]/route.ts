@@ -4,27 +4,67 @@ import { createServiceRoleClient } from '@/lib/supabase/server'
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   if (!/^[0-9a-f-]{36}$/i.test(token)) return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 })
-  const db = createServiceRoleClient()
-  const { data, error } = await db
+
+  const supabase = createServiceRoleClient()
+  const { data, error } = await supabase
     .from('restaurant_orders')
-    .select('id, order_number, status, payment_status, payment_method, total_uzs, created_at, restaurants(name, slug), dining_tables(table_number), restaurant_order_items(product_name, quantity, unit_price_uzs, modifiers, note, line_total_uzs)')
-    .eq('tracking_token', token).maybeSingle()
-  if (error) {
-    console.error('[restaurant-order] guest tracking query failed', { code: error.code })
-    return NextResponse.json({ error: 'Не удалось загрузить заказ. Попробуйте ещё раз.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
-  }
-  if (!data) return NextResponse.json({ error: 'Заказ не найден' }, { status: 404, headers: { 'Cache-Control': 'no-store' } })
-
-  const { data: review, error: reviewError } = await db
-    .from('restaurant_reviews')
-    .select('id')
-    .eq('order_id', data.id)
+    .select(
+      'id, order_number, status, payment_status, total_uzs, created_at, restaurants(name, slug), dining_tables(table_number), restaurant_order_items(product_name, quantity, unit_price_uzs, modifiers, line_total_uzs), restaurant_reviews(id, rating)',
+    )
+    .eq('tracking_token', token)
     .maybeSingle()
-  if (reviewError) {
-    console.error('[restaurant-order] guest review lookup failed', { code: reviewError.code })
-    return NextResponse.json({ error: 'Не удалось загрузить заказ. Попробуйте ещё раз.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+
+  if (error || !data) return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 })
+
+  const reviewsList = Array.isArray(data.restaurant_reviews)
+    ? data.restaurant_reviews
+    : data.restaurant_reviews
+    ? [data.restaurant_reviews]
+    : []
+
+  const responsePayload = {
+    ...data,
+    has_review: reviewsList.length > 0,
+    review_rating: reviewsList[0]?.rating ?? null,
   }
 
-  const order = Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'id'))
-  return NextResponse.json({ ...order, review_exists: Boolean(review) }, { headers: { 'Cache-Control': 'no-store' } })
+  return NextResponse.json(responsePayload, { headers: { 'Cache-Control': 'no-store' } })
+}
+
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 })
+  let body: { action?: string; reason?: string }
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Некорректный запрос' }, { status: 400 })
+  }
+
+  if (body.action === 'cancel') {
+    const supabase = createServiceRoleClient()
+    const { data: order, error: findError } = await supabase
+      .from('restaurant_orders')
+      .select('id, status')
+      .eq('tracking_token', token)
+      .maybeSingle()
+
+    if (findError || !order) return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 })
+    if (order.status !== 'new') {
+      return NextResponse.json(
+        { error: 'Заказ уже принят кухней и не может быть отменён автоматически' },
+        { status: 409 },
+      )
+    }
+
+    const { error: updateError } = await supabase
+      .from('restaurant_orders')
+      .update({ status: 'cancelled' })
+      .eq('id', order.id)
+
+    if (updateError) return NextResponse.json({ error: 'Не удалось отменить заказ' }, { status: 500 })
+    return NextResponse.json({ success: true, status: 'cancelled' })
+  }
+
+  return NextResponse.json({ error: 'Неизвестное действие' }, { status: 400 })
 }

@@ -1,99 +1,86 @@
-# Restaurant UX flows
+# Карта UX-сценариев BirTapCard Restaurant Service
 
-This is the baseline recorded before the UX changes. It is based on the current routes, components, and API handlers; Bella Italia's menu is synthetic demo data.
-
-Baseline screenshot: [guest menu at 360 × 800](ux/before/guest-360.png). It captures the full page, so the saved PNG is 360 × 2407. The kitchen route is protected by Supabase authentication and no mocked kitchen fixture existed yet; a truthful pre-change kitchen screenshot could not be captured without adding that fixture.
-
-## Current guest flow
+## 1. Текущий сценарий (As-Is) с тупиками и потерями состояния
 
 ```mermaid
 flowchart TD
-  Q[Scan table QR / tap NFC] --> M[Menu for restaurant and table]
-  M --> C[Add dishes to in-memory cart]
-  C -->|Submit| O[Create order through public API]
-  O -->|Success| T[Tracking link]
-  T -->|Poll every 5 seconds| S[Status and total]
-  S -->|Delivered or completed| R[Optional rating and comment]
-  R -->|Review submitted| E[Thank-you message]
-  E -. no order-again action .-> X[Guest has to find the menu link]
-  C -. reload / leave page .-> L[Cart is lost]
-  T -. browser back .-> B[Previous browser history entry]
+    %% Точки входа
+    QR[QR / NFC на столе] --> Menu[Меню ресторана: /restaurant/:slug/table/:number]
+    
+    %% Меню и корзина
+    Menu --> Search[Поиск по блюдам]
+    Menu --> AddItem[Добавление в корзину]
+    AddItem --> Cart[Корзина / Заказ]
+    
+    %% Проблемы меню и корзины
+    Cart -.->|Тупик 1: Обновление страницы F5| LostCart[ПОТЕРЯ: Корзина очищается, сессии нет]
+    Cart -.->|Тупик 2: Нет фильтра аллергенов| AllergyRisk[РИСК: Гость не видит скрытые аллергены]
+    Cart -.->|Тупик 3: Нет заметок к позициям| NoNotes[Нельзя указать 'без лука' для одного блюда]
+    
+    %% Оформление
+    Cart --> SubmitOrder[Кнопка 'Отправить на кухню']
+    SubmitOrder --> OrderTrack[Экран заказа: /restaurant/order/:token]
+    
+    %% Проблемы экрана отслеживания
+    OrderTrack -.->|Тупик 4: Жест 'Назад' в браузере| BrokenBack[ПОТЕРЯ: Возврат в пустую корзину или дубль отправки]
+    OrderTrack -.->|Тупик 5: Нет кнопки 'Меню'| SmallLogo[Неочевидная ссылка в шапке на логотипе]
+    OrderTrack -.->|Тупик 6: Статус завершён| NoReorder[Нет кнопки 'Заказать ещё' внизу]
+    
+    %% Отзыв
+    OrderTrack --> LeaveReview[Оставить отзыв: звёзды + текст]
+    LeaveReview --> SentReview[Экран 'Спасибо за отзыв']
+    SentReview -.->|Тупик 7: Финал без действий| TotalDeadEnd[ТУПИК: Ни кнопок, ни 'Заказать ещё', ни 'Попросить счёт']
+    
+    %% Персонал
+    Login[Логин сотрудника: /login] --> DashRedirect[Всегда редирект в /dashboard]
+    DashRedirect -.->|Проблема персонала| NoRoleRouting[Повару/официанту нужно вручную искать /restaurant-admin]
+    StaffAdmin[/restaurant-admin/:id/:section] --> AdminAll[Админка показывает ВСЕ 6 разделов любой роли]
+    AdminAll -.->|Опасное действие: onChange select| DangerPay[ОШИБКА: Случайное касание сразу отмечает 'Оплачено' без отмены]
 ```
 
-### Observed gaps
+---
 
-- Cart, cart notes, and review form state live only in React state. Reloading or leaving the menu loses the cart; tracking does not show a device order list.
-- The tracking screen links to the menu through a small BirTapCard brand link. It has no persistent menu action or clear “Заказать ещё” action after review.
-- A review is only offered for `delivered` and `completed`; the UI does not distinguish “already reviewed” from other submit errors.
-- The cart sends product IDs and quantities, but not per-item notes or modifier selections. It has no client idempotency key or structured price-change recovery.
-- The menu has no allergen filter or visible allergen chips, even though allergen data is returned.
-- Tracking polls every five seconds even when its tab is hidden. Order states expose six labels to guests, including “Завершён”.
-- Menu loading/not-found failures do not explain whether a restaurant or table is unavailable.
-
-## Current staff flow
+## 2. Целевой сценарий (To-Be) — Seamless Flow без тупиков
 
 ```mermaid
 flowchart TD
-  I[Sign in] --> D[/dashboard]
-  D --> RA[Restaurant workspace]
-  RA --> N[All six sections appear in navigation]
-  N --> ORD[Orders]
-  N --> KIT[Kitchen]
-  N --> MEN[Menu]
-  N --> TAB[Tables]
-  N --> REV[Reviews]
-  N --> TEAM[Team]
-  ORD --> PAY[Choose payment method in select]
-  PAY -->|onChange writes immediately| PAID[Payment recorded]
-  KIT -->|same shared panel| ORD
+    %% Гостевой путь
+    GuestEntry[QR / NFC касание стола] --> GuestSession[Инициализация сессии rm:v1:slug:table]
+    GuestSession --> TargetMenu[Меню ресторана со статусом стола]
+    
+    TargetMenu --> ActiveBanner{Есть активный заказ?}
+    ActiveBanner -- Да --> OrderBanner[Закреплённый баннер: 'Заказ №N · Готовится' → переход в трекинг]
+    ActiveBanner -- Нет --> RegularMenu[Просмотр меню]
+    
+    RegularMenu --> AllergenFilter[Фильтр 'Без: глютен / молоко / орехи / ...']
+    RegularMenu --> DishDetail[Шторка деталей блюда: КБЖУ, аллергены, крупное фото]
+    DishDetail --> AddToCart[Добавить в корзину + заметка к блюду]
+    AddToCart --> PersistedCart[Корзина сохранена в LocalStorage с TTL 12ч]
+    
+    PersistedCart --> CartDrawer[Корзина: стол виден, редактирование, отмена удаления]
+    CartDrawer --> SafeSubmit[Отправка с idempotency client_request_id + AbortController]
+    
+    SafeSubmit -->|history.replaceState| OrderView[Экран отслеживания заказа]
+    
+    %% Экран отслеживания
+    OrderView --> TopHeaderNav[Постоянная шапка: кнопка '← Меню', Ресторан, Стол N]
+    OrderView --> StatusProgress[4 понятных этапа: Принят → Готовится → Готов → Доставлен]
+    OrderView --> CancelAction{Статус 'new'?}
+    CancelAction -- Да --> GuestCancel[Кнопка 'Отменить заказ' гостем]
+    CancelAction -- Нет --> InProgress[Заказ на кухне]
+    
+    OrderView --> BottomActions[Закреплённый футер: 'Заказать ещё' → меню стола]
+    
+    %% Отзыв
+    StatusProgress --> ReviewPrompt[Блок отзыва: звёзды, теги впечатлений, комментарий]
+    ReviewPrompt --> ReviewSuccess[Блок 'Спасибо!' с кнопками 'Заказать ещё', 'В меню', 'Попросить счёт']
+    
+    %% Персонал
+    StaffLogin[Логин /login?next=...] --> RoleRouter{Проверка роли}
+    RoleRouter -- kitchen --> KdsView[/restaurant-admin/:id/kitchen планшетный режим 56px]
+    RoleRouter -- staff --> OrdersView[/restaurant-admin/:id/orders с фильтрами и таймерами]
+    RoleRouter -- restaurant_admin --> FullAdmin[/restaurant-admin/:id/orders полный доступ]
+    RoleRouter -- super_admin --> SuperPlatform[/restaurant-admin/platform вся сеть]
+    
+    OrdersView --> SafePayment[Кнопка 'Принять оплату' → Модалка выбора метода → Toast с 'Отменить 5с']
 ```
-
-### Observed gaps
-
-- Sign-in routes to `/dashboard`, regardless of restaurant role.
-- The restaurant shell does not filter its sections by the active user's role.
-- Payment selection is submitted immediately from a select control, without a confirmation step or recovery path.
-- The orders and kitchen screens share one large panel and use a global busy flag for actions.
-
-## Target guest flow
-
-```mermaid
-flowchart TD
-  Q[Scan QR / tap NFC] --> M[Menu for the selected table]
-  M --> F[Search, category, allergen filters]
-  F --> D[Dish details, allergens, modifiers, item note]
-  D --> C[Persistent cart and per-item notes]
-  C -->|Confirm order| API[Idempotent server order creation]
-  API -->|Created| T[Tracking: restaurant, table, status, items, total]
-  T -->|Menu| M
-  T -->|Order more| M2[Same table, clean cart]
-  T -->|Eligible status| R[Review with accessible rating and tags]
-  R --> THANKS[Thank you]
-  THANKS -->|Order more / return to menu| M2
-  T --> O[My orders for this table]
-  M --> O
-  O -->|Choose an order| T
-  C -. offline / timeout .-> REC[Keep cart and retry safely]
-```
-
-## Target staff flow
-
-```mermaid
-flowchart TD
-  I[Sign in] --> ROUTE{Restaurant roles}
-  ROUTE -->|Kitchen| K[Kitchen workspace]
-  ROUTE -->|Staff| O[Orders workspace]
-  ROUTE -->|Restaurant admin| A[Restaurant setup and management]
-  ROUTE -->|Super admin| S[Network dashboard]
-  A --> TEAM[Invite team]
-  A --> MENU[Edit menu / stop list]
-  A --> TABLES[Tables and QR/NFC]
-  O --> ORDERS[Filter, search, fulfil orders]
-  ORDERS --> CONFIRM[Confirm payment details]
-  CONFIRM --> AUDIT[Audited payment record and correction path]
-  K --> KITCHEN[Large, role-specific kitchen queue]
-```
-
-## Status
-
-The target diagram is the acceptance direction, not a claim that every item is implemented. Progress and deferred work are tracked in [UX-changelog.md](UX-changelog.md).
