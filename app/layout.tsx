@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import { Cormorant_Garamond, Inter, JetBrains_Mono, Manrope } from 'next/font/google'
 import './globals.css'
 import './restaurant-ui.css'
 import { ThemeProvider, themeInitScript } from '@/components/ui/theme'
@@ -18,6 +18,20 @@ const inter = Inter({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
+  display: 'swap',
+})
+
+const menuDisplay = Cormorant_Garamond({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['500', '600', '700'],
+  variable: '--font-menu-display',
+  display: 'swap',
+})
+
+const menuSans = Manrope({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-menu-sans',
   display: 'swap',
 })
 
@@ -51,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="ru"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${menuDisplay.variable} ${menuSans.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

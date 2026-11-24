@@ -11,10 +11,19 @@ import type {
   GuestOrderSummary,
 } from '@/lib/restaurant/types'
 import {
-  ORDER_STATUS_LABELS,
   KNOWN_ALLERGENS,
-  formatUzs,
 } from '@/lib/restaurant/types'
+import {
+  formatMenuItemCount,
+  formatMenuPrice,
+  getMenuAllergenLabel,
+  getMenuCategoryName,
+  getMenuProductName,
+  getMenuStatus,
+  MENU_COPY,
+  normalizeMenuSearch,
+  type MenuLanguage,
+} from '@/lib/restaurant/menu-language'
 import {
   getGuestSession,
   saveGuestCart,
@@ -30,6 +39,12 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   const router = useRouter()
   const slug = menu.restaurant.slug
   const tableNumber = menu.table.table_number
+  const [language, setLanguage] = useState<MenuLanguage>(slug === 'plov-city' ? 'uz' : 'ru')
+  const activeLanguage: MenuLanguage = slug === 'plov-city' ? language : 'ru'
+  const copy = MENU_COPY[activeLanguage]
+  const menuPrice = (amount: number) => formatMenuPrice(amount, activeLanguage)
+  const productName = (product: PublicProduct) => getMenuProductName(product, activeLanguage)
+  const categoryName = (category: (typeof menu.categories)[number]) => getMenuCategoryName(category, activeLanguage)
 
   const [cart, setCart] = useState<Record<string, CartLine>>({})
   const [selectedCategory, setSelectedCategory] = useState(menu.categories[0]?.id ?? '')
@@ -54,6 +69,18 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
 
   // Network state
   const [isOnline, setIsOnline] = useState(true)
+
+  useEffect(() => {
+    if (slug !== 'plov-city') return
+    const savedLanguage = window.localStorage.getItem(`birtapcard:menu-language:${slug}`)
+    if (savedLanguage === 'uz' || savedLanguage === 'ru' || savedLanguage === 'en') {
+      setLanguage(savedLanguage)
+    }
+  }, [slug])
+
+  useEffect(() => {
+    document.documentElement.lang = activeLanguage
+  }, [activeLanguage])
 
   const cartButtonRef = useRef<HTMLButtonElement>(null)
   const cartDialogRef = useRef<HTMLElement>(null)
@@ -180,12 +207,19 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           }
           // Search query
           if (!query) return true
-          const searchHaystack = `${product.name} ${product.description ?? ''} ${product.ingredients ?? ''}`.toLowerCase()
-          return searchHaystack.includes(query.toLowerCase())
+          const searchHaystack = normalizeMenuSearch([
+            product.name,
+            getMenuProductName(product, activeLanguage),
+            getMenuCategoryName(category, activeLanguage),
+            product.description ?? '',
+            product.ingredients ?? '',
+          ].join(' '))
+          const searchTerms = normalizeMenuSearch(query).split(/\s+/).filter(Boolean)
+          return searchTerms.every((term) => searchHaystack.includes(term))
         }),
       }))
       .filter((category) => category.menu_products.length > 0)
-  }, [menu.categories, query, selectedAllergens])
+  }, [menu.categories, query, selectedAllergens, activeLanguage])
 
   // Category scroll spy with auto-scroll for nav buttons
   useEffect(() => {
@@ -260,7 +294,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   }
 
   function handleClearCart() {
-    if (window.confirm('Очистить все блюда из заказа?')) {
+    if (window.confirm(copy.clearConfirm)) {
       updateCartState({})
       clearGuestCart(slug, tableNumber)
     }
@@ -306,7 +340,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
       const result = await response.json()
 
       if (!response.ok) {
-        throw new Error(result.error ?? 'Не удалось оформить заказ')
+        throw new Error(copy.emptyError)
       }
 
       // Haptic celebration (A7)
@@ -331,9 +365,9 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
     } catch (caught: unknown) {
       clearTimeout(timeoutId)
       if (caught instanceof Error && caught.name === 'AbortError') {
-        setError('Связь слабая или сервер не отвечает. Проверьте интернет и нажмите «Повторить попытку».')
+        setError(copy.connectionError)
       } else {
-        setError(caught instanceof Error ? caught.message : 'Проверьте подключение и попробуйте ещё раз')
+        setError(caught instanceof Error && caught.message === copy.emptyError ? copy.emptyError : copy.connectionError)
       }
     } finally {
       setBusy(false)
@@ -341,12 +375,15 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   }
 
   return (
-    <main className={'rm-page' + (menu.restaurant.slug === 'plov-city' ? ' rm-page--national rm-page--lacquer' : '')}>
+    <main
+      lang={activeLanguage}
+      className={'rm-page' + (menu.restaurant.slug === 'plov-city' ? ' rm-page--national rm-page--lacquer' : '')}
+    >
       {/* Офлайн баннер */}
       {!isOnline && (
         <div className="rm-offline-banner" role="alert">
           <Icon name="alert" size={16} />
-          <span>Нет подключения к интернету. Меню доступно для просмотра.</span>
+          <span>{copy.offline}</span>
         </div>
       )}
 
@@ -356,11 +393,11 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           <div className="rm-active-order-text">
             <span className="rm-live-pulse" />
             <span>
-              Заказ №{activeOrder.orderNumber} · {ORDER_STATUS_LABELS[activeOrder.status] ?? 'Готовится'}
+              {copy.order} №{activeOrder.orderNumber} · {getMenuStatus(activeOrder.status, activeLanguage)}
             </span>
           </div>
           <Link href={'/restaurant/order/' + activeOrder.token} className="rm-active-order-link">
-            Статус заказа →
+            {copy.orderStatus} →
           </Link>
         </div>
       )}
@@ -380,25 +417,52 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           />
         )}
         <div className="rm-head-main">
-          <div className="rm-brand">
-            {menu.restaurant.logo_url && !failedImages.logo ? (
-              <Image
-                src={menu.restaurant.logo_url}
-                alt=""
-                width={48}
-                height={48}
-                unoptimized
-                onError={() => setFailedImages((img) => ({ ...img, logo: true }))}
-              />
-            ) : (
-              <span className="rm-mark" aria-hidden="true">
-                {menu.restaurant.name.slice(0, 1)}
-              </span>
+          <div className="rm-head-topline">
+            <div className="rm-brand">
+              {menu.restaurant.logo_url && !failedImages.logo ? (
+                <Image
+                  src={menu.restaurant.logo_url}
+                  alt=""
+                  width={48}
+                  height={48}
+                  unoptimized
+                  onError={() => setFailedImages((img) => ({ ...img, logo: true }))}
+                />
+              ) : (
+                <span className="rm-mark" aria-hidden="true">
+                  {menu.restaurant.name.slice(0, 1)}
+                </span>
+              )}
+              <span>{copy.menu} <i aria-hidden="true" /> {copy.table} {menu.table.table_number}</span>
+            </div>
+            {slug === 'plov-city' && (
+              <div className="rm-language-switch" role="group" aria-label={copy.language}>
+                {(['uz', 'ru', 'en'] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-label={option === 'uz' ? 'O‘zbekcha' : option === 'ru' ? 'Русский' : 'English'}
+                    aria-pressed={activeLanguage === option}
+                    title={option === 'uz' ? 'O‘zbekcha' : option === 'ru' ? 'Русский' : 'English'}
+                    onClick={() => {
+                      setLanguage(option)
+                      window.localStorage.setItem(`birtapcard:menu-language:${slug}`, option)
+                    }}
+                  >
+                    {option === 'uz' ? 'O‘z' : option === 'ru' ? 'Рус' : 'Eng'}
+                  </button>
+                ))}
+              </div>
             )}
-            <span>Меню <i aria-hidden="true" /> Стол {menu.table.table_number}</span>
           </div>
           <h1>{menu.restaurant.name}</h1>
-          {menu.restaurant.description && <p>{menu.restaurant.description}</p>}
+          {menu.restaurant.description && (
+            <p>
+              {slug === 'plov-city' && activeLanguage !== 'ru'
+                ? activeLanguage === 'uz' ? 'Toshkentdagi haqiqiy palov.' : 'Authentic Tashkent plov.'
+                : menu.restaurant.description}
+            </p>
+          )}
           {menu.restaurant.address && (
             <div className="rm-address">
               <Icon name="branches" size={15} />
@@ -410,10 +474,10 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             <button
               className="rm-my-orders-btn"
               onClick={() => setOrdersSheetOpen(true)}
-              aria-label="Мои заказы"
+              aria-label={copy.myOrders}
             >
               <Icon name="clock" size={14} />
-              <span>Мои заказы ({allOrders.length})</span>
+              <span>{copy.myOrders} ({allOrders.length})</span>
             </button>
           )}
         </div>
@@ -423,19 +487,19 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
         {/* Поиск блюд */}
         <div className="rm-search">
           <Icon name="search" size={18} />
-          <label className="sr-only" htmlFor="menu-search">Найти блюдо</label>
+          <label className="sr-only" htmlFor="menu-search">{copy.search}</label>
           <input
             id="menu-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Найти блюдо или ингредиент"
+            placeholder={copy.search}
             autoComplete="off"
           />
           {query && (
             <button
               className="rm-search-clear"
               onClick={() => setQuery('')}
-              aria-label="Очистить поиск"
+              aria-label={copy.clearSearch}
             >
               <Icon name="close" size={16} />
             </button>
@@ -443,8 +507,8 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
         </div>
 
         {/* Фильтр по аллергенам (A5) */}
-        <div className="rm-allergens-bar" aria-label="Фильтр аллергенов">
-          <span className="rm-allergens-title">Исключить:</span>
+        <div className="rm-allergens-bar" aria-label={copy.allergens}>
+          <span className="rm-allergens-title">{copy.allergens}</span>
           <div className="rm-allergens-scroll">
             {KNOWN_ALLERGENS.map((item) => {
               const active = selectedAllergens.includes(item.id)
@@ -457,7 +521,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                   aria-pressed={active}
                 >
                   <span aria-hidden="true">{item.icon}</span>
-                  <span>Без {item.label.toLowerCase()}</span>
+                  <span>{copy.allergensById[item.id]}</span>
                 </button>
               )
             })}
@@ -466,7 +530,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
 
         {/* Навигация по категориям */}
         {visibleCategories.length > 0 && (
-          <nav className="rm-categories" aria-label="Категории меню" ref={categoriesNavRef}>
+          <nav className="rm-categories" aria-label={copy.categories} ref={categoriesNavRef}>
             {visibleCategories.map((category) => (
               <button
                 key={category.id}
@@ -488,7 +552,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                   }
                 }}
               >
-                {category.name}
+                {categoryName(category)}
               </button>
             ))}
           </nav>
@@ -499,7 +563,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           {visibleCategories.map((category, categoryIndex) => (
             <section key={category.id} id={'category-' + category.id} className="rm-category">
               <div className="rm-category-heading">
-                <h2>{category.name}</h2>
+                <h2>{categoryName(category)}</h2>
                 {category.description && <p>{category.description}</p>}
               </div>
               <div className="rm-products">
@@ -516,7 +580,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                           openProductDetail(product)
                         }
                       }}
-                      aria-label={`Подробнее о блюде ${product.name}`}
+                      aria-label={productName(product)}
                     >
                       {product.image_url && !failedImages[product.id] ? (
                         <Image
@@ -539,10 +603,10 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
 
                     <div className="rm-product-info">
                       <div className="rm-product-top" onClick={() => openProductDetail(product)}>
-                        <h3>{product.name}</h3>
+                          <h3>{productName(product)}</h3>
                         <div className="rm-product-tags">
-                          {product.is_popular && <span className="is-popular">Хит</span>}
-                          {!product.is_popular && product.is_new && <span className="is-new">Новинка</span>}
+                          {product.is_popular && <span className="is-popular">{copy.popular}</span>}
+                          {!product.is_popular && product.is_new && <span className="is-new">{copy.fresh}</span>}
                         </div>
                       </div>
 
@@ -555,7 +619,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                       <div className="rm-product-meta">
                         {[
                           product.portion,
-                          product.preparation_minutes ? product.preparation_minutes + ' мин' : null,
+                          product.preparation_minutes ? `${product.preparation_minutes} ${activeLanguage === 'en' ? 'min' : activeLanguage === 'uz' ? 'daq' : 'мин'}` : null,
                         ]
                           .filter(Boolean)
                           .join(' · ')}
@@ -565,28 +629,28 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                         <div className="rm-card-allergens">
                           {product.allergens.map((alg) => (
                             <span key={alg} className="rm-card-allergen-tag">
-                              {alg}
+                              {getMenuAllergenLabel(alg as keyof typeof copy.allergenNames, activeLanguage)}
                             </span>
                           ))}
                         </div>
                       )}
 
                       <div className="rm-product-bottom">
-                        <strong>{formatUzs(product.price_uzs)}</strong>
+                        <strong>{menuPrice(product.price_uzs)}</strong>
                         {cart[product.id] ? (
                           <div
                             className="rm-stepper"
-                            aria-label={`${product.name}, ${cart[product.id].quantity} шт.`}
+                            aria-label={`${productName(product)}, ${cart[product.id].quantity}`}
                           >
                             <button
-                              aria-label={'Убрать ' + product.name}
+                              aria-label={`${copy.remove} ${productName(product)}`}
                               onClick={() => changeQuantity(product, -1)}
                             >
                               <Icon name="minus" size={15} />
                             </button>
                             <span aria-live="polite">{cart[product.id].quantity}</span>
                             <button
-                              aria-label={'Добавить ' + product.name}
+                              aria-label={`${copy.add} ${productName(product)}`}
                               onClick={() => changeQuantity(product, 1)}
                             >
                               <Icon name="plus" size={15} />
@@ -598,7 +662,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                             onClick={() => changeQuantity(product, 1)}
                           >
                             <Icon name="plus" size={15} />
-                            <span>В заказ</span>
+                            <span>{copy.add}</span>
                           </button>
                         )}
                       </div>
@@ -612,11 +676,11 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           {!visibleCategories.length && (
             <div className="rm-empty" role="status">
               <Icon name="search" size={24} />
-              <strong>{query || selectedAllergens.length ? 'Ничего не найдено' : 'Меню скоро появится'}</strong>
+              <strong>{query || selectedAllergens.length ? copy.noResults : copy.emptyMenu}</strong>
               <span>
                 {query || selectedAllergens.length
-                  ? 'Попробуйте изменить поисковый запрос или сбросить фильтры аллергенов.'
-                  : 'Пока в меню нет доступных блюд.'}
+                  ? copy.trySearch
+                  : copy.noDishes}
               </span>
               {(query || selectedAllergens.length > 0) && (
                 <button
@@ -627,7 +691,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                     saveGuestAllergenFilters(slug, tableNumber, [])
                   }}
                 >
-                  Сбросить все фильтры
+                  {copy.resetFilters}
                 </button>
               )}
             </div>
@@ -637,20 +701,20 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
         {/* Дисклеймер об аллергенах */}
         <div className="rm-disclaimer">
           <Icon name="alert" size={15} />
-          <span>Если у вас есть аллергия или непереносимость продуктов, обязательно сообщите официанту.</span>
+          <span>{copy.allergenNotice}</span>
         </div>
 
         <footer className="rm-footer">
           <span>BirTapCard Restaurant Service</span>
-          <small>Быстрый заказ со стола</small>
+          <small>{copy.quickOrder}</small>
         </footer>
       </div>
 
       {/* Всплывающий тост отмены удаления позиции */}
       {undoDeletedItem && (
         <div className="rm-undo-toast" role="status">
-          <span>Удалено: {undoDeletedItem.line.product.name}</span>
-          <button onClick={restoreDeletedItem}>Отменить</button>
+          <span>{copy.removed}: {productName(undoDeletedItem.line.product)}</span>
+          <button onClick={restoreDeletedItem}>{copy.undo}</button>
         </div>
       )}
 
@@ -660,11 +724,11 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           className="rm-cart-bar"
           ref={cartButtonRef}
           onClick={() => setCartOpen(true)}
-          aria-label={`Открыть заказ, ${count} позиций на сумму ${formatUzs(total)}`}
+          aria-label={`${copy.openOrder}, ${formatMenuItemCount(count, activeLanguage)}, ${menuPrice(total)}`}
         >
           <span className="rm-cart-count">{count}</span>
-          <span className="rm-cart-bar-label">Открыть заказ</span>
-          <strong>{formatUzs(total)}</strong>
+          <span className="rm-cart-bar-label">{copy.openOrder}</span>
+          <strong>{menuPrice(total)}</strong>
           <Icon name="chevronRight" size={18} />
         </button>
       )}
@@ -688,10 +752,9 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             <div className="rm-cart-grip" aria-hidden="true" />
             <div className="rm-cart-head">
               <div>
-                <h2 id="cart-title">Ваш заказ</h2>
+                <h2 id="cart-title">{copy.cartTitle}</h2>
                 <p>
-                  Стол <strong>{menu.table.table_number}</strong> · {count}{' '}
-                  {count === 1 ? 'позиция' : count < 5 ? 'позиции' : 'позиций'}
+                  {copy.table} <strong>{menu.table.table_number}</strong> · {formatMenuItemCount(count, activeLanguage)}
                 </p>
               </div>
               <div className="rm-cart-head-actions">
@@ -699,14 +762,14 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                   <button
                     className="rm-cart-clear-btn"
                     onClick={handleClearCart}
-                    title="Очистить корзину"
+                    title={copy.clearCart}
                   >
-                    Очистить
+                    {copy.clear}
                   </button>
                 )}
                 <button
                   className="rm-cart-close"
-                  aria-label="Закрыть корзину"
+                  aria-label={copy.closeCart}
                   onClick={() => setCartOpen(false)}
                 >
                   <Icon name="close" size={20} />
@@ -718,34 +781,34 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
               {!lines.length && (
                 <div className="rm-cart-empty">
                   <Icon name="restaurants" size={26} />
-                  <span>В заказе пока нет блюд.</span>
-                  <button onClick={() => setCartOpen(false)}>Вернуться к меню</button>
+                  <span>{copy.cartEmpty}</span>
+                  <button onClick={() => setCartOpen(false)}>{copy.backToMenu}</button>
                 </div>
               )}
               {lines.map(({ product, quantity, note }) => (
                 <div className="rm-cart-line" key={product.id}>
                   <div className="rm-cart-line-main">
-                    <strong>{product.name}</strong>
-                    <small>{formatUzs(product.price_uzs)} за шт.</small>
+                    <strong>{productName(product)}</strong>
+                    <small>{menuPrice(product.price_uzs)} {copy.each}</small>
                     {note && <span className="rm-cart-line-note">«{note}»</span>}
                   </div>
                   <div className="rm-cart-line-end">
                     <div className="rm-stepper">
                       <button
-                        aria-label={'Убрать ' + product.name}
+                        aria-label={`${copy.remove} ${productName(product)}`}
                         onClick={() => changeQuantity(product, -1)}
                       >
                         <Icon name="minus" size={14} />
                       </button>
                       <span aria-live="polite">{quantity}</span>
                       <button
-                        aria-label={'Добавить ' + product.name}
+                        aria-label={`${copy.add} ${productName(product)}`}
                         onClick={() => changeQuantity(product, 1)}
                       >
                         <Icon name="plus" size={14} />
                       </button>
                     </div>
-                    <strong>{formatUzs(product.price_uzs * quantity)}</strong>
+                    <strong>{menuPrice(product.price_uzs * quantity)}</strong>
                   </div>
                 </div>
               ))}
@@ -754,12 +817,12 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             {lines.length > 0 && (
               <>
                 <label className="rm-note">
-                  <span>Общий комментарий к заказу</span>
+                  <span>{copy.orderNote}</span>
                   <textarea
                     value={generalNote}
                     onChange={(event) => setGeneralNote(event.target.value)}
                     maxLength={1000}
-                    placeholder="Например, подать все блюда одновременно"
+                    placeholder={copy.orderNotePlaceholder}
                   />
                 </label>
 
@@ -767,19 +830,19 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                   <div className="rm-error-box" role="alert">
                     <p>{error}</p>
                     <button className="rm-retry-btn" onClick={submit}>
-                      Повторить попытку
+                      {copy.retry}
                     </button>
                   </div>
                 )}
 
                 <div className="rm-cart-table-badge">
-                  <span>Заказ будет отправлен для:</span>
-                  <strong>Стол {menu.table.table_number}</strong>
+                  <span>{copy.orderSentTo}</span>
+                  <strong>{copy.table} {menu.table.table_number}</strong>
                 </div>
 
                 <div className="rm-cart-total">
-                  <span>Итого к оплате</span>
-                  <strong>{formatUzs(total)}</strong>
+                  <span>{copy.total}</span>
+                  <strong>{menuPrice(total)}</strong>
                 </div>
 
                 <button
@@ -790,13 +853,13 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                   {busy ? (
                     <>
                       <span className="rm-spinner" aria-hidden="true" />
-                      Отправляем на кухню…
+                      {copy.sending}
                     </>
                   ) : (
-                    'Отправить на кухню'
+                    copy.sendOrder
                   )}
                 </button>
-                <p className="rm-payment-note">Оплата — официанту или на кассе после подачи</p>
+                <p className="rm-payment-note">{copy.paymentNote}</p>
               </>
             )}
           </section>
@@ -817,7 +880,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             <button
               className="rm-sheet-close"
               onClick={() => setDetailProduct(null)}
-              aria-label="Закрыть"
+              aria-label={copy.close}
             >
               <Icon name="close" size={20} />
             </button>
@@ -826,7 +889,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
               <div className="rm-detail-image-box">
                 <Image
                   src={detailProduct.image_url}
-                  alt={detailProduct.name}
+                  alt={productName(detailProduct)}
                   width={640}
                   height={400}
                   unoptimized
@@ -837,14 +900,14 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
 
             <div className="rm-detail-body">
               <div className="rm-detail-header">
-                <h2>{detailProduct.name}</h2>
-                <strong className="rm-detail-price">{formatUzs(detailProduct.price_uzs)}</strong>
+                <h2>{productName(detailProduct)}</h2>
+                <strong className="rm-detail-price">{menuPrice(detailProduct.price_uzs)}</strong>
               </div>
 
               <div className="rm-detail-meta">
-                {detailProduct.portion && <span>Порция: {detailProduct.portion}</span>}
+                {detailProduct.portion && <span>{copy.portion}: {detailProduct.portion}</span>}
                 {detailProduct.preparation_minutes && (
-                  <span>Время: ~{detailProduct.preparation_minutes} мин</span>
+                  <span>{copy.preparation}: ~{detailProduct.preparation_minutes} {activeLanguage === 'en' ? 'min' : activeLanguage === 'uz' ? 'daq' : 'мин'}</span>
                 )}
               </div>
 
@@ -854,18 +917,18 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
 
               {detailProduct.ingredients && (
                 <div className="rm-detail-section">
-                  <h4>Ингредиенты:</h4>
+                  <h4>{copy.ingredients}:</h4>
                   <p>{detailProduct.ingredients}</p>
                 </div>
               )}
 
               {detailProduct.allergens && detailProduct.allergens.length > 0 && (
                 <div className="rm-detail-section">
-                  <h4>Содержит аллергены:</h4>
+                  <h4>{copy.containsAllergens}:</h4>
                   <div className="rm-allergens-tags">
                     {detailProduct.allergens.map((alg) => (
                       <span key={alg} className="rm-allergen-tag">
-                        {alg}
+                        {getMenuAllergenLabel(alg as keyof typeof copy.allergenNames, activeLanguage)}
                       </span>
                     ))}
                   </div>
@@ -873,12 +936,12 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
               )}
 
               <div className="rm-detail-note-box">
-                <label htmlFor="dish-note">Пожелание к блюду:</label>
+                <label htmlFor="dish-note">{copy.dishNote}:</label>
                 <input
                   id="dish-note"
                   value={detailNote}
                   onChange={(e) => setDetailNote(e.target.value)}
-                  placeholder="Например, без зелени или соус отдельно"
+                  placeholder={copy.dishNotePlaceholder}
                   maxLength={240}
                 />
               </div>
@@ -892,7 +955,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                   }}
                 >
                   <Icon name="plus" size={17} />
-                  <span>Добавить в заказ · {formatUzs(detailProduct.price_uzs)}</span>
+                  <span>{copy.addAtPrice} · {menuPrice(detailProduct.price_uzs)}</span>
                 </button>
               </div>
             </div>
@@ -912,11 +975,11 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           <div className="rm-sheet rm-orders-sheet" role="dialog" aria-modal="true">
             <div className="rm-sheet-grip" />
             <div className="rm-sheet-head">
-              <h2>Мои заказы за этим столом</h2>
+              <h2>{copy.myOrdersTitle}</h2>
               <button
                 className="rm-sheet-close"
                 onClick={() => setOrdersSheetOpen(false)}
-                aria-label="Закрыть"
+                aria-label={copy.close}
               >
                 <Icon name="close" size={20} />
               </button>
@@ -926,21 +989,21 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
               {allOrders.map((ord) => (
                 <article key={ord.token} className="rm-order-history-card">
                   <div className="rm-order-history-top">
-                    <strong>Заказ №{ord.orderNumber}</strong>
+                    <strong>{copy.order} №{ord.orderNumber}</strong>
                     <span className={`rt-status rt-status-${ord.status}`}>
-                      {ORDER_STATUS_LABELS[ord.status] ?? ord.status}
+                      {getMenuStatus(ord.status, activeLanguage)}
                     </span>
                   </div>
                   <div className="rm-order-history-info">
-                    <span>{formatUzs(ord.totalUzs)}</span>
-                    <time>{new Date(ord.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</time>
+                    <span>{menuPrice(ord.totalUzs)}</span>
+                    <time>{new Date(ord.createdAt).toLocaleTimeString(activeLanguage === 'uz' ? 'uz-UZ' : activeLanguage === 'ru' ? 'ru-RU' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}</time>
                   </div>
                   <Link
                     href={`/restaurant/order/${ord.token}`}
                     className="rm-order-history-link"
                     onClick={() => setOrdersSheetOpen(false)}
                   >
-                    Открыть детали заказа →
+                    {copy.openOrderDetails} →
                   </Link>
                 </article>
               ))}

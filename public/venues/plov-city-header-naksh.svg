@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" fill="none">
+  <defs>
+    <g id="corner" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 206V91c0-37 30-67 67-67h155" stroke="#d7b36b" stroke-width="3" opacity=".76"/>
+      <path d="M31 204V92c0-30 24-54 54-54h150" stroke="#9d7438" stroke-width="1.4" opacity=".72"/>
+      <path d="M77 112c20 1 34-8 42-27 7 19 21 28 42 27-11 17-25 24-42 20-18 4-32-3-42-20Z" fill="#19394c" stroke="#e3bf77" stroke-width="2.2"/>
+      <g transform="translate(119 105)" stroke="#e3bf77" stroke-width="1.7">
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" fill="#19394c"/>
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" transform="rotate(45)" fill="#8e2834"/>
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" transform="rotate(90)" fill="#19394c"/>
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" transform="rotate(135)" fill="#8e2834"/>
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" transform="rotate(180)" fill="#19394c"/>
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" transform="rotate(225)" fill="#8e2834"/>
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" transform="rotate(270)" fill="#19394c"/>
+        <path d="M0-31C-7-22-8-14 0-7 8-14 7-22 0-31Z" transform="rotate(315)" fill="#8e2834"/>
+        <circle r="9" fill="#d7b36b" stroke="#fff0c8" stroke-width="2"/>
+        <circle r="3.5" fill="#8e2834" stroke="none"/>
+      </g>
+      <path d="M159 145c24-27 44-46 75-56" stroke="#b68a4b" stroke-width="1.7"/>
+      <path d="M174 130c-1-14 4-23 17-27 1 13-4 22-17 27Z" fill="#19394c" stroke="#d7b36b" stroke-width="1.4"/>
+      <path d="M193 115c1-14 8-21 22-22-2 13-9 20-22 22Z" fill="#8e2834" stroke="#d7b36b" stroke-width="1.4"/>
+      <path d="M210 99c4-12 13-17 26-14-5 12-13 17-26 14Z" fill="#19394c" stroke="#d7b36b" stroke-width="1.4"/>
+      <path d="M60 171c14-3 25-10 32-22 4 15 13 24 29 28-14 10-27 11-39 3-12 3-20 0-22-9Z" fill="#8e2834" stroke="#d7b36b" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(1000 0) scale(-1 1)"/>
+</svg>

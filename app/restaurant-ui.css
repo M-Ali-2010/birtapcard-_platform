@@ -4992,3 +4992,145 @@ body:has(.rm-page--lacquer)::before {
     padding-left: 15px;
   }
 }
+
+.rm-page--lacquer {
+  font-family: var(--font-menu-sans), Arial, sans-serif;
+}
+
+.rm-page--lacquer .rm-head-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.rm-page--lacquer .rm-language-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(215, 179, 107, .48);
+  border-radius: 999px;
+  background: rgba(26, 7, 10, .56);
+}
+
+.rm-page--lacquer .rm-language-switch button {
+  min-width: 39px;
+  min-height: 31px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #e7d1a9;
+  font: 650 11px/1 var(--font-menu-sans), Arial, sans-serif;
+  cursor: pointer;
+}
+
+.rm-page--lacquer .rm-language-switch button[aria-pressed='true'] {
+  border-color: #e8c677;
+  background: linear-gradient(145deg, #9b3037, #70212a);
+  color: #fff2d8;
+}
+
+.rm-page--lacquer .rm-head h1,
+.rm-page--lacquer .rm-category-heading h2,
+.rm-page--lacquer .rm-product-top h3,
+.rm-page--lacquer .rm-cart-head h2,
+.rm-page--lacquer .rm-sheet-head h2,
+.rm-page--lacquer .rm-detail-header h2,
+.rm-page--lacquer .rm-orders-sheet h2 {
+  font-family: var(--font-menu-display), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: .005em;
+}
+
+.rm-page--lacquer .rm-head h1 {
+  font-size: clamp(48px, 7vw, 66px);
+  line-height: .96;
+}
+
+.rm-page--lacquer .rm-category-heading h2 {
+  font-size: 31px;
+  line-height: 1;
+}
+
+.rm-page--lacquer .rm-product-top h3 {
+  font-size: 20px;
+  line-height: 1.12;
+}
+
+.rm-page--lacquer .rm-product-info > p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rm-page--lacquer .rm-product-meta {
+  font-family: var(--font-menu-sans), Arial, sans-serif;
+  font-size: 12px;
+}
+
+.rm-page--lacquer .rm-search input {
+  font-family: var(--font-menu-sans), Arial, sans-serif;
+  font-size: 15px;
+}
+
+.rm-page--lacquer .rm-search:focus-within {
+  outline: 2px solid rgba(240, 209, 138, .92);
+  outline-offset: 3px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .24);
+}
+
+.rm-page--lacquer .rm-search input:focus-visible {
+  outline: none;
+}
+
+.rm-page--lacquer button:focus-visible {
+  outline: 2px solid #fff0c8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .rm-page--lacquer .rm-head-topline {
+    gap: 7px;
+  }
+
+  .rm-page--lacquer .rm-language-switch button {
+    min-width: 35px;
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .rm-page--lacquer .rm-head h1 {
+    font-size: clamp(46px, 12vw, 56px);
+  }
+
+  .rm-page--lacquer .rm-product-top h3 {
+    font-size: 19px;
+  }
+}
+
+.rm-page--lacquer .rm-head {
+  border-bottom: 1px solid #b58945;
+}
+
+.rm-page--lacquer .rm-head::before {
+  inset: 0;
+  height: auto;
+  background: url('/venues/plov-city-header-naksh.svg') center top / 100% auto no-repeat;
+  opacity: .64;
+}
+
+.rm-page--lacquer .rm-head::after {
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border: 1px solid #edcc80;
+  border-radius: 2px;
+  background: #8e2834;
+  transform: rotate(45deg);
+  opacity: 1;
+}
