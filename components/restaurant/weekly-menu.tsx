@@ -88,7 +88,8 @@ export default function WeeklyMenu({
             alt=""
             width={brand.emblem.width}
             height={brand.emblem.height}
-            priority
+            loading="eager"
+            fetchPriority="high"
             unoptimized
           />
         ) : menu.restaurant.logo_url ? (

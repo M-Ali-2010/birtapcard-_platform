@@ -3,14 +3,17 @@
 -- category slugs "<day>-<meal>" (mon..sun × breakfast | lunch | sides | dinner), which the
 -- guest page in components/restaurant/weekly-menu.tsx reads. Ordering is disabled for this
 -- venue in lib/restaurant/venue-modes.ts, so prices are stored as 0 (the source menu has none).
+--
+-- The venue is created as a draft on purpose: an app build without the weekly-view mode would
+-- show it as an ordering menu with 0 сум prices. Publish it in /restaurant-admin/platform
+-- after the code that contains lib/restaurant/venue-modes.ts is deployed.
 
 insert into public.restaurants(name, slug, description, logo_url, is_published, active)
-values ('Diamond Infinity', 'diamond-infinity', 'Меню питания на неделю', '/venues/diamond-infinity-icon.png', true, true)
+values ('Diamond Infinity', 'diamond-infinity', 'Меню питания на неделю', '/venues/diamond-infinity-icon.png', false, true)
 on conflict (slug) do update set
   name = excluded.name,
   description = excluded.description,
   logo_url = excluded.logo_url,
-  is_published = true,
   active = true;
 
 insert into public.dining_tables(restaurant_id, table_number)

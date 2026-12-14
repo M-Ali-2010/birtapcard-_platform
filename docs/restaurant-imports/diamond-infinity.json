@@ -25,7 +25,7 @@
   "imported": {
     "restaurant_slug": "diamond-infinity",
     "migration": "supabase/migrations/20261214090000_diamond_infinity_weekly_menu.sql",
-    "database_status": "published once the migration is applied",
+    "database_status": "draft; publish in /restaurant-admin/platform after the weekly-view code is deployed",
     "categories": 22,
     "products": 27,
     "starter_table_count": 1,
