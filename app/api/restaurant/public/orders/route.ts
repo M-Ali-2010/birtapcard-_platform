@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceRoleClient } from '@/lib/supabase/server'
+import { venueAcceptsOrders } from '@/lib/restaurant/venue-modes'
 
 export async function POST(request: NextRequest) {
   let body: {
@@ -17,6 +18,10 @@ export async function POST(request: NextRequest) {
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug ?? '') || !/^[\p{L}\p{N}-]{1,12}$/u.test(body.table ?? '')) {
     return NextResponse.json({ error: 'Проверьте ресторан и номер стола' }, { status: 400 })
+  }
+
+  if (!venueAcceptsOrders(body.slug!)) {
+    return NextResponse.json({ error: 'Это меню только для просмотра: заказы через него не принимаются.' }, { status: 403 })
   }
 
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30) {

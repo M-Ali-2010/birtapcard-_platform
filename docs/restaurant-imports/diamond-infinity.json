@@ -1,0 +1,34 @@
+{
+  "source": {
+    "provided_by": "Venue owner, pasted weekly menu text",
+    "brand_book": "Diamond Infinity Medical Clinic Brand Book, edition 01, October 2026",
+    "exported_at": "2026-12-14",
+    "currency": "UZS",
+    "note": "The source is a weekly patient meal plan (breakfast, lunch, dinner per weekday). It lists no prices, portions, ingredients, allergens, photos, address, or phone, so none were invented: prices are stored as 0 and the venue is view-only (ordering disabled in lib/restaurant/venue-modes.ts). Combined lines were split into dishes: «Омлет, баурсаки», «Котлеты, гуляш» and the four Saturday garnishes. «Блинчики с мясом или творогом» stays one dish."
+  },
+  "restaurant": {
+    "name": "Diamond Infinity",
+    "slug": "diamond-infinity",
+    "description": "Меню питания на неделю",
+    "logo_url": "/venues/diamond-infinity-icon.png",
+    "menu_mode": "weekly-view"
+  },
+  "weekly_menu": {
+    "mon": { "breakfast": ["Омлет", "Баурсаки"], "lunch": ["Борщ"], "dinner": ["Кавоб"] },
+    "tue": { "breakfast": ["Каша овсяная"], "lunch": ["Мастава"], "dinner": ["Димлама"] },
+    "wed": { "breakfast": ["Панкейки со сметаной"], "lunch": ["Суп из костей"], "dinner": ["Самбуса"] },
+    "thu": { "breakfast": ["Каша манная"], "lunch": ["Ош"], "dinner": ["Щи"] },
+    "fri": { "breakfast": ["Шакшука"], "lunch": ["Ошу-орд"], "dinner": ["Голубцы"] },
+    "sat": { "breakfast": ["Рисовая каша"], "lunch": ["Котлеты", "Гуляш"], "sides": ["Гречка", "Макароны", "Пюре", "Рис"], "dinner": ["Тефтели"] },
+    "sun": { "breakfast": ["Блинчики с мясом или творогом"], "lunch": ["Куриный суп"], "dinner": ["Чебуреки"] }
+  },
+  "imported": {
+    "restaurant_slug": "diamond-infinity",
+    "migration": "supabase/migrations/20261214090000_diamond_infinity_weekly_menu.sql",
+    "database_status": "published once the migration is applied",
+    "categories": 22,
+    "products": 27,
+    "starter_table_count": 1,
+    "guest_url": "/restaurant/diamond-infinity/table/1"
+  }
+}
