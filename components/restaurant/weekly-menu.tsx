@@ -2,13 +2,14 @@
 
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import type { PublicRestaurantMenu } from '@/lib/restaurant/types'
+import type { PublicProduct, PublicRestaurantMenu } from '@/lib/restaurant/types'
 import {
   buildWeeklyMenu,
   dayHasMeals,
   getWeekdayInTimeZone,
   MEAL_LABELS,
   WEEKDAYS,
+  type MealKind,
   type Weekday,
 } from '@/lib/restaurant/weekly-menu'
 import styles from './weekly-menu.module.css'
@@ -25,7 +26,45 @@ const VENUE_BRANDS: Record<string, VenueBrand> = {
   },
 }
 
-const DAY_MEALS = ['breakfast', 'lunch', 'dinner'] as const
+// Sides are listed under lunch, the way the clinic's menu reads.
+const DAY_MEALS: MealKind[] = ['breakfast', 'lunch', 'snack', 'dinner', 'other']
+
+function Dishes({
+  dishes,
+  failedImages,
+  onImageError,
+}: {
+  dishes: PublicProduct[]
+  failedImages: Record<string, boolean>
+  onImageError: (id: string) => void
+}) {
+  return (
+    <ul className={styles.dishes}>
+      {dishes.map((dish) => {
+        const image = dish.image_url && !failedImages[dish.id] ? dish.image_url : null
+        return (
+          <li key={dish.id} className={styles.dish}>
+            {image && (
+              <Image
+                className={styles.dishImage}
+                src={image}
+                alt=""
+                width={640}
+                height={400}
+                sizes="(max-width: 640px) 90vw, 560px"
+                loading="lazy"
+                unoptimized
+                onError={() => onImageError(dish.id)}
+              />
+            )}
+            <span className={styles.dishName}>{dish.name}</span>
+            {dish.description && <small>{dish.description}</small>}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 export default function WeeklyMenu({
   menu,
@@ -36,12 +75,14 @@ export default function WeeklyMenu({
 }) {
   const weekly = useMemo(() => buildWeeklyMenu(menu.categories), [menu.categories])
   const brand = VENUE_BRANDS[menu.restaurant.slug]
-  const [nameFirst, ...nameRest] = menu.restaurant.name.trim().split(/\s+/)
+  const [nameFirst, ...nameRest] = (menu.restaurant.name ?? '').trim().split(/\s+/)
 
   const [today, setToday] = useState<Weekday>(initialWeekday)
   const [selected, setSelected] = useState<Weekday>(initialWeekday)
   const todayRef = useRef<Weekday>(initialWeekday)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({})
+  const markImageFailed = (id: string) => setFailedImages((current) => ({ ...current, [id]: true }))
 
   // A page left open overnight should move on to the new day when the guest returns to it.
   useEffect(() => {
@@ -170,32 +211,29 @@ export default function WeeklyMenu({
                   <li key={meal} className={styles.meal}>
                     <h3>{MEAL_LABELS[meal]}</h3>
                     {dishes.length > 0 && (
-                      <ul className={styles.dishes}>
-                        {dishes.map((dish) => (
-                          <li key={dish.id}>
-                            {dish.name}
-                            {dish.description && <small>{dish.description}</small>}
-                          </li>
-                        ))}
-                      </ul>
+                      <Dishes dishes={dishes} failedImages={failedImages} onImageError={markImageFailed} />
                     )}
                     {sides.length > 0 && (
                       <div className={styles.sides}>
                         <h4>{MEAL_LABELS.sides}</h4>
-                        <ul>
-                          {sides.map((side) => (
-                            <li key={side.id}>{side.name}</li>
-                          ))}
-                        </ul>
+                        {sides.some((side) => side.image_url && !failedImages[side.id]) ? (
+                          <Dishes dishes={sides} failedImages={failedImages} onImageError={markImageFailed} />
+                        ) : (
+                          <ul className={styles.chips}>
+                            {sides.map((side) => (
+                              <li key={side.id}>{side.name}</li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     )}
                   </li>
                 )
               })}
             </ol>
-          ) : (
+          ) : weekly.extras.length === 0 ? (
             <p className={styles.empty}>На этот день меню пока не добавлено.</p>
-          )}
+          ) : null}
 
           {weekly.extras.length > 0 && (
             <div className={styles.extras}>
@@ -203,7 +241,7 @@ export default function WeeklyMenu({
               {weekly.extras.map((category) => (
                 <div key={category.id}>
                   <h4>{category.name}</h4>
-                  <ul>
+                  <ul className={styles.chips}>
                     {category.menu_products.map((product) => (
                       <li key={product.id}>{product.name}</li>
                     ))}

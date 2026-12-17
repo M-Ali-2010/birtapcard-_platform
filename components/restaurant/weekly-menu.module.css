@@ -335,13 +335,30 @@
 
 .dishes {
   display: grid;
-  gap: 6px;
+  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.dishes li {
+.dish {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Photos come from the admin panel at any size; a fixed frame keeps the page from jumping. */
+.dishImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 18px;
+  background: var(--di-ice);
+}
+
+.dishName {
   font-family: var(--di-display);
   font-size: 29px;
   font-weight: 600;
@@ -350,9 +367,9 @@
   overflow-wrap: anywhere;
 }
 
-.dishes small {
+.dish small {
   display: block;
-  margin-top: 4px;
+  margin-top: -2px;
   font-family: var(--di-sans);
   font-size: 14px;
   font-weight: 500;
@@ -372,8 +389,7 @@
   color: var(--di-ink-soft);
 }
 
-.sides ul,
-.extras ul {
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -382,8 +398,7 @@
   list-style: none;
 }
 
-.sides li,
-.extras li {
+.chips li {
   padding: 7px 14px;
   border: 1px solid #d3e3f1;
   border-radius: 999px;

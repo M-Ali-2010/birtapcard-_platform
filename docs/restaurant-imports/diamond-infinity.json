@@ -25,7 +25,7 @@
   "imported": {
     "restaurant_slug": "diamond-infinity",
     "migration": "supabase/migrations/20261214090000_diamond_infinity_weekly_menu.sql",
-    "database_status": "draft; publish in /restaurant-admin/platform after the weekly-view code is deployed",
+    "database_status": "production venue was entered by hand in the admin panel (categories per day, meal as a \"(Завтрак)\" prefix in the dish name, photos); the seed migration skips an existing venue. A built-in copy in lib/restaurant/weekly-fallback.ts is shown only if the database returns no dishes",
     "categories": 22,
     "products": 27,
     "starter_table_count": 1,
