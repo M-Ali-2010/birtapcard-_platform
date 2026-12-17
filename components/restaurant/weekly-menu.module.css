@@ -335,27 +335,14 @@
 
 .dishes {
   display: grid;
-  gap: 18px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .dish {
-  display: grid;
-  gap: 8px;
   min-width: 0;
-}
-
-/* Photos come from the admin panel at any size; a fixed frame keeps the page from jumping. */
-.dishImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 18px;
-  background: var(--di-ice);
 }
 
 .dishName {
@@ -369,7 +356,7 @@
 
 .dish small {
   display: block;
-  margin-top: -2px;
+  margin-top: 4px;
   font-family: var(--di-sans);
   font-size: 14px;
   font-weight: 500;

@@ -104,7 +104,7 @@ describe('buildWeeklyMenu with the production admin-panel data', () => {
     expect(countWeeklyDishes(menu)).toBe(24)
   })
 
-  it('shows dish names without the meal label and keeps photos and descriptions', () => {
+  it('shows dish names without the meal label and keeps descriptions', () => {
     expect(names(menu, 1, 'breakfast')).toEqual(['Омлет', 'Баурсаки'])
     expect(names(menu, 1, 'lunch')).toEqual(['Борщ'])
     expect(names(menu, 1, 'dinner')).toEqual(['Кавоб'])
@@ -113,7 +113,6 @@ describe('buildWeeklyMenu with the production admin-panel data', () => {
     const blinchiki = menu.days[6].meals.breakfast[0]
     expect(blinchiki.name).toBe('Блинчики с мясом либо творогом')
     expect(blinchiki.description).toContain('На выбор')
-    expect(blinchiki.image_url).toMatch(/^https:\/\//)
   })
 
   it('files Wednesday lunch under lunch even though the database lists dinner first', () => {

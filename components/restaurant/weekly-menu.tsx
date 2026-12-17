@@ -29,39 +29,16 @@ const VENUE_BRANDS: Record<string, VenueBrand> = {
 // Sides are listed under lunch, the way the clinic's menu reads.
 const DAY_MEALS: MealKind[] = ['breakfast', 'lunch', 'snack', 'dinner', 'other']
 
-function Dishes({
-  dishes,
-  failedImages,
-  onImageError,
-}: {
-  dishes: PublicProduct[]
-  failedImages: Record<string, boolean>
-  onImageError: (id: string) => void
-}) {
+// The clinic asked for a text-only menu: dish photos from the admin panel are not shown.
+function Dishes({ dishes }: { dishes: PublicProduct[] }) {
   return (
     <ul className={styles.dishes}>
-      {dishes.map((dish) => {
-        const image = dish.image_url && !failedImages[dish.id] ? dish.image_url : null
-        return (
-          <li key={dish.id} className={styles.dish}>
-            {image && (
-              <Image
-                className={styles.dishImage}
-                src={image}
-                alt=""
-                width={640}
-                height={400}
-                sizes="(max-width: 640px) 90vw, 560px"
-                loading="lazy"
-                unoptimized
-                onError={() => onImageError(dish.id)}
-              />
-            )}
-            <span className={styles.dishName}>{dish.name}</span>
-            {dish.description && <small>{dish.description}</small>}
-          </li>
-        )
-      })}
+      {dishes.map((dish) => (
+        <li key={dish.id} className={styles.dish}>
+          <span className={styles.dishName}>{dish.name}</span>
+          {dish.description && <small>{dish.description}</small>}
+        </li>
+      ))}
     </ul>
   )
 }
@@ -81,8 +58,6 @@ export default function WeeklyMenu({
   const [selected, setSelected] = useState<Weekday>(initialWeekday)
   const todayRef = useRef<Weekday>(initialWeekday)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({})
-  const markImageFailed = (id: string) => setFailedImages((current) => ({ ...current, [id]: true }))
 
   // A page left open overnight should move on to the new day when the guest returns to it.
   useEffect(() => {
@@ -210,21 +185,15 @@ export default function WeeklyMenu({
                 return (
                   <li key={meal} className={styles.meal}>
                     <h3>{MEAL_LABELS[meal]}</h3>
-                    {dishes.length > 0 && (
-                      <Dishes dishes={dishes} failedImages={failedImages} onImageError={markImageFailed} />
-                    )}
+                    {dishes.length > 0 && <Dishes dishes={dishes} />}
                     {sides.length > 0 && (
                       <div className={styles.sides}>
                         <h4>{MEAL_LABELS.sides}</h4>
-                        {sides.some((side) => side.image_url && !failedImages[side.id]) ? (
-                          <Dishes dishes={sides} failedImages={failedImages} onImageError={markImageFailed} />
-                        ) : (
-                          <ul className={styles.chips}>
-                            {sides.map((side) => (
-                              <li key={side.id}>{side.name}</li>
-                            ))}
-                          </ul>
-                        )}
+                        <ul className={styles.chips}>
+                          {sides.map((side) => (
+                            <li key={side.id}>{side.name}</li>
+                          ))}
+                        </ul>
                       </div>
                     )}
                   </li>

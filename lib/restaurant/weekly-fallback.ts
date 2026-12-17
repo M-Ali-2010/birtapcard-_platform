@@ -10,11 +10,9 @@ import { MEAL_LABELS, WEEKDAYS, type MealKind } from './weekly-menu'
  * Diamond Infinity: copied from the menu entered in the admin panel on 2026-12-17.
  */
 
-type Dish = { name: string; description?: string; image?: string }
+type Dish = { name: string; description?: string }
 type DayMenu = Partial<Record<MealKind, Dish[]>>
 type FallbackVenue = { name: string; days: Record<string, DayMenu> }
-
-const IMG = 'https://i.postimg.cc/'
 
 const FALLBACK_VENUES: Record<string, FallbackVenue> = {
   'diamond-infinity': {
@@ -22,51 +20,50 @@ const FALLBACK_VENUES: Record<string, FallbackVenue> = {
     days: {
       mon: {
         breakfast: [
-          { name: 'Омлет', image: `${IMG}wvzjXksq/Quick-And-Easy-Fluffy-Omelette-Quick-Omelette-Omelette-With-Herbs-Fluffy-Eggs-PNG-Transparent-Ima.jpg` },
-          { name: 'Баурсаки', image: `${IMG}m29Z5q38/bauyrsak.jpg` },
+          { name: 'Омлет' },
+          { name: 'Баурсаки' },
         ],
-        lunch: [{ name: 'Борщ', image: `${IMG}nz5ZdYXC/Bors.jpg` }],
-        dinner: [{ name: 'Кавоб', image: `${IMG}FsF5jBWc/Kazan-kabob.jpg` }],
+        lunch: [{ name: 'Борщ' }],
+        dinner: [{ name: 'Кавоб' }],
       },
       tue: {
-        breakfast: [{ name: 'Овсяная Каша', image: `${IMG}d0P597QJ/656540451898556040.jpg` }],
-        lunch: [{ name: 'Мастава', image: `${IMG}XvL9yXp5/image-large-81295ed3db9f19a1d-90942671.jpg` }],
-        dinner: [{ name: 'Димлама', image: `${IMG}rwCrvzGh/u-1c40aaf93827ee2042db49684108a8a5.jpg` }],
+        breakfast: [{ name: 'Овсяная Каша' }],
+        lunch: [{ name: 'Мастава' }],
+        dinner: [{ name: 'Димлама' }],
       },
       wed: {
-        breakfast: [{ name: 'Панкейки со сметаной', image: `${IMG}hhRXYqXV/852587773223860344.jpg` }],
-        lunch: [{ name: 'Суп из костей', image: `${IMG}HLYSrrpj/Mutton-Bone-soup-is-a-healthy-meal-This-soup-is.jpg` }],
-        dinner: [{ name: 'Самбуса', image: `${IMG}HkHzNr8j/Don-t-miss-this-recipe.jpg` }],
+        breakfast: [{ name: 'Панкейки со сметаной' }],
+        lunch: [{ name: 'Суп из костей' }],
+        dinner: [{ name: 'Самбуса' }],
       },
       thu: {
-        breakfast: [{ name: 'Каша манная', image: `${IMG}g2NVBNWp/How-To-Make-Cream-of-Wheat-Hot-Cereal-Olga-s-Flavor-Factory.jpg` }],
-        lunch: [{ name: 'Ош', image: `${IMG}3NXpjZBX/Os-plov.jpg` }],
-        dinner: [{ name: 'Щи', image: `${IMG}QdyBTPDM/Si-iz-svezej-kapusty-klassiceskij-recept.jpg` }],
+        breakfast: [{ name: 'Каша манная' }],
+        lunch: [{ name: 'Ош' }],
+        dinner: [{ name: 'Щи' }],
       },
       fri: {
-        breakfast: [{ name: 'Шакшука', image: `${IMG}nLmLQhTg/Saksuka.jpg` }],
-        lunch: [{ name: 'Ошу-орд', image: `${IMG}6qgSRtM0/images.jpg` }],
-        dinner: [{ name: 'Голубцы', image: `${IMG}fW1DYNtG/Farsirovannyj-perec.jpg` }],
+        breakfast: [{ name: 'Шакшука' }],
+        lunch: [{ name: 'Ошу-орд' }],
+        dinner: [{ name: 'Голубцы' }],
       },
       sat: {
-        breakfast: [{ name: 'Рисовая каша', image: `${IMG}bJWc0xJx/Risovaa-kasa-na-moloke.jpg` }],
+        breakfast: [{ name: 'Рисовая каша' }],
         lunch: [
-          { name: 'Котлеты', image: `${IMG}2Srpx8zs/Kotlety-Borodinskie-(s-Borodinskim-hlebom)-recept-s-foto.jpg` },
-          { name: 'Гуляш', image: `${IMG}8PTwKF6M/BEEF-CALDERETA.jpg` },
+          { name: 'Котлеты' },
+          { name: 'Гуляш' },
         ],
-        sides: [{ name: 'Гречка, Макароны, Пюре и Рис', image: `${IMG}9FfZwy9y/DSC-6061.jpg` }],
-        dinner: [{ name: 'Тефтели', image: `${IMG}BQdbZFBC/big-326175.png` }],
+        sides: [{ name: 'Гречка, Макароны, Пюре и Рис' }],
+        dinner: [{ name: 'Тефтели' }],
       },
       sun: {
         breakfast: [
           {
             name: 'Блинчики с мясом либо творогом',
             description: 'На выбор "Блинчики с Мясом" либо "Блинчики с Творогом"',
-            image: `${IMG}VLjv66GC/Blog-Cakes-Food-Photo-on-Instagram-BLINY-S.jpg`,
           },
         ],
-        lunch: [{ name: 'Куриный суп', image: `${IMG}XJRNNS9m/Kurinyj-sup-recept-kotoryj-polucaetsa-prozracnym-aromatnym-i-neveroatno-vkusnym.jpg` }],
-        dinner: [{ name: 'Чебуреки', image: `${IMG}fRzzRv0N/Crispy-Homemade-Chebureki-Golden-Fried-Pastries.jpg` }],
+        lunch: [{ name: 'Куриный суп' }],
+        dinner: [{ name: 'Чебуреки' }],
       },
     },
   },
@@ -97,7 +94,7 @@ function fallbackCategories(slug: string, venue: FallbackVenue): PublicCategory[
           ingredients: null,
           allergens: [],
           portion: null,
-          image_url: dish.image ?? null,
+          image_url: null,
           price_uzs: 0,
           preparation_minutes: null,
           is_popular: false,
