@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata, Viewport } from 'next'
 import { getPublicRestaurantMenu } from '@/lib/restaurant/public-menu'
 import { getVenueMenuMode } from '@/lib/restaurant/venue-modes'
+import { getVenueProfile } from '@/lib/restaurant/venue-profiles'
 import { getWeekdayInTimeZone } from '@/lib/restaurant/weekly-menu'
 import { getWeeklyVenueMenu } from '@/lib/restaurant/weekly-venue'
 import RestaurantMenu from '@/components/restaurant/public-menu'
@@ -43,7 +44,8 @@ export async function generateViewport({
   const { slug } = await params
   // Match the phone's status bar to the navy header of the weekly menu.
   if (isWeeklyView(slug)) return { themeColor: '#102B49' }
-  return {}
+  const { themeColor } = getVenueProfile(slug)
+  return themeColor ? { themeColor } : {}
 }
 
 export default async function RestaurantTablePage({

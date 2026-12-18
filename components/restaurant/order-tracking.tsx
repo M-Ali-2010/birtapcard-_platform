@@ -8,6 +8,7 @@ import {
   type RestaurantOrderStatus,
 } from '@/lib/restaurant/types'
 import { updateGuestOrderStatus } from '@/lib/restaurant/guest-session'
+import { getVenueProfile, resolveVenueLanguage } from '@/lib/restaurant/venue-profiles'
 import {
   MENU_COPY,
   getMenuProductNameBySlug,
@@ -80,12 +81,15 @@ export default function OrderTracking({ token }: { token: string }) {
         if (active) {
           setOrder(result)
           setError('')
-          const savedLanguage = result.restaurants?.slug
-            ? window.localStorage.getItem(`birtapcard:menu-language:${result.restaurants.slug}`)
-            : null
-          const nextLanguage: MenuLanguage = savedLanguage === 'uz' || savedLanguage === 'en' || savedLanguage === 'ru'
-            ? savedLanguage
-            : result.restaurants?.slug === 'plov-city' ? 'uz' : 'ru'
+          let savedLanguage: string | null = null
+          try {
+            savedLanguage = result.restaurants?.slug
+              ? window.localStorage.getItem(`birtapcard:menu-language:${result.restaurants.slug}`)
+              : null
+          } catch {
+            // Storage blocked: use the venue's default language.
+          }
+          const nextLanguage: MenuLanguage = resolveVenueLanguage(getVenueProfile(result.restaurants?.slug), savedLanguage)
           setLanguage(nextLanguage)
           document.documentElement.lang = nextLanguage
           if (result.has_review) setReviewed(true)
@@ -213,8 +217,10 @@ export default function OrderTracking({ token }: { token: string }) {
   const statusLabel = getMenuStatus(order.status, language)
   const localizedError = (value: string, fallback: string) => value === 'cancel-error' || value === 'send-error' ? fallback : value
 
+  const venuePageClass = getVenueProfile(order.restaurants?.slug).orderPageClass
+
   return (
-    <main className="ot-page">
+    <main className={'ot-page' + (venuePageClass ? ' ' + venuePageClass : '')}>
       <div className="ot-container">
         {/* Компактный header */}
         <header className="ot-header">

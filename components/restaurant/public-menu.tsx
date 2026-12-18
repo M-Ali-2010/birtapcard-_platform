@@ -18,8 +18,10 @@ import {
   formatMenuPrice,
   getMenuAllergenLabel,
   getMenuCategoryName,
+  getMenuProductDescription,
   getMenuProductName,
   getMenuStatus,
+  localizeMenuPortion,
   MENU_COPY,
   normalizeMenuSearch,
   type MenuLanguage,
@@ -32,6 +34,7 @@ import {
   addGuestOrder,
   getActiveOrderForBanner,
 } from '@/lib/restaurant/guest-session'
+import { getVenueProfile, resolveVenueLanguage } from '@/lib/restaurant/venue-profiles'
 
 type CartLine = { product: PublicProduct; quantity: number; note?: string }
 
@@ -39,12 +42,15 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   const router = useRouter()
   const slug = menu.restaurant.slug
   const tableNumber = menu.table.table_number
-  const [language, setLanguage] = useState<MenuLanguage>(slug === 'plov-city' ? 'uz' : 'ru')
-  const activeLanguage: MenuLanguage = slug === 'plov-city' ? language : 'ru'
+  const profile = getVenueProfile(slug)
+  const [language, setLanguage] = useState<MenuLanguage>(profile.defaultLanguage)
+  const activeLanguage: MenuLanguage = profile.languages.includes(language) ? language : profile.defaultLanguage
   const copy = MENU_COPY[activeLanguage]
   const menuPrice = (amount: number) => formatMenuPrice(amount, activeLanguage)
   const productName = (product: PublicProduct) => getMenuProductName(product, activeLanguage)
   const categoryName = (category: (typeof menu.categories)[number]) => getMenuCategoryName(category, activeLanguage)
+  const productDescription = (product: PublicProduct) => getMenuProductDescription(product, activeLanguage)
+  const productPortion = (product: PublicProduct) => localizeMenuPortion(product.portion, activeLanguage)
 
   const [cart, setCart] = useState<Record<string, CartLine>>({})
   const [selectedCategory, setSelectedCategory] = useState(menu.categories[0]?.id ?? '')
@@ -72,10 +78,11 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   const [isOnline, setIsOnline] = useState(true)
 
   useEffect(() => {
-    if (slug !== 'plov-city') return
-    const savedLanguage = window.localStorage.getItem(`birtapcard:menu-language:${slug}`)
-    if (savedLanguage === 'uz' || savedLanguage === 'ru' || savedLanguage === 'en') {
-      setLanguage(savedLanguage)
+    if (profile.languages.length < 2) return
+    try {
+      setLanguage(resolveVenueLanguage(profile, window.localStorage.getItem(`birtapcard:menu-language:${slug}`)))
+    } catch {
+      // Storage blocked (private mode): keep the venue's default language.
     }
   }, [slug])
 
@@ -213,6 +220,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             getMenuProductName(product, activeLanguage),
             getMenuCategoryName(category, activeLanguage),
             product.description ?? '',
+            getMenuProductDescription(product, activeLanguage) ?? '',
             product.ingredients ?? '',
           ].join(' '))
           const searchTerms = normalizeMenuSearch(query).split(/\s+/).filter(Boolean)
@@ -378,7 +386,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
   return (
     <main
       lang={activeLanguage}
-      className={'rm-page' + (menu.restaurant.slug === 'plov-city' ? ' rm-page--national rm-page--lacquer' : '')}
+      className={'rm-page' + (profile.pageClass ? ' ' + profile.pageClass : '')}
     >
       {/* Офлайн баннер */}
       {!isOnline && (
@@ -404,7 +412,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
       )}
 
       {/* Шапка меню */}
-      <header className={'rm-head' + (slug === 'plov-city' ? ' rm-head--waiter-demo' : '')}>
+      <header className={'rm-head' + (profile.headClass ? ' ' + profile.headClass : '')}>
         {menu.restaurant.cover_url && (
           <div
             className="rm-cover"
@@ -436,9 +444,9 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
               )}
               <span>{copy.menu} <i aria-hidden="true" /> {copy.table} {menu.table.table_number}</span>
             </div>
-            {slug === 'plov-city' && (
+            {profile.languages.length > 1 && (
               <div className="rm-language-switch" role="group" aria-label={copy.language}>
-                {(['uz', 'ru', 'en'] as const).map((option) => (
+                {profile.languages.map((option) => (
                   <button
                     key={option}
                     type="button"
@@ -447,7 +455,11 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                     title={option === 'uz' ? 'O‘zbekcha' : option === 'ru' ? 'Русский' : 'English'}
                     onClick={() => {
                       setLanguage(option)
-                      window.localStorage.setItem(`birtapcard:menu-language:${slug}`, option)
+                      try {
+                        window.localStorage.setItem(`birtapcard:menu-language:${slug}`, option)
+                      } catch {
+                        // Storage blocked: the choice still applies to this visit.
+                      }
                     }}
                   >
                     {option === 'uz' ? 'O‘z' : option === 'ru' ? 'Рус' : 'Eng'}
@@ -459,9 +471,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
           <h1>{menu.restaurant.name}</h1>
           {menu.restaurant.description && (
             <p>
-              {slug === 'plov-city' && activeLanguage !== 'ru'
-                ? activeLanguage === 'uz' ? 'Toshkentdagi haqiqiy palov.' : 'Authentic Tashkent plov.'
-                : menu.restaurant.description}
+              {(activeLanguage !== 'ru' && profile.description[activeLanguage]) || menu.restaurant.description}
             </p>
           )}
           {menu.restaurant.address && (
@@ -471,7 +481,7 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
             </div>
           )}
 
-          {slug === 'plov-city' && (
+          {profile.waiterDemo && (
             <div className="rm-waiter-call">
               <button
                 className="rm-waiter-call-button"
@@ -635,15 +645,15 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
                         </div>
                       </div>
 
-                      {product.description && (
+                      {productDescription(product) && (
                         <p className="rm-product-desc" onClick={() => openProductDetail(product)}>
-                          {product.description}
+                          {productDescription(product)}
                         </p>
                       )}
 
                       <div className="rm-product-meta">
                         {[
-                          product.portion,
+                          productPortion(product),
                           product.preparation_minutes ? `${product.preparation_minutes} ${activeLanguage === 'en' ? 'min' : activeLanguage === 'uz' ? 'daq' : 'мин'}` : null,
                         ]
                           .filter(Boolean)
@@ -930,14 +940,14 @@ export default function RestaurantMenu({ menu }: { menu: PublicRestaurantMenu })
               </div>
 
               <div className="rm-detail-meta">
-                {detailProduct.portion && <span>{copy.portion}: {detailProduct.portion}</span>}
+                {detailProduct.portion && <span>{copy.portion}: {productPortion(detailProduct)}</span>}
                 {detailProduct.preparation_minutes && (
                   <span>{copy.preparation}: ~{detailProduct.preparation_minutes} {activeLanguage === 'en' ? 'min' : activeLanguage === 'uz' ? 'daq' : 'мин'}</span>
                 )}
               </div>
 
-              {detailProduct.description && (
-                <p className="rm-detail-desc">{detailProduct.description}</p>
+              {productDescription(detailProduct) && (
+                <p className="rm-detail-desc">{productDescription(detailProduct)}</p>
               )}
 
               {detailProduct.ingredients && (

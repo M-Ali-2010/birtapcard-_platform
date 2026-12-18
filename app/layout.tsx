@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Cormorant_Garamond, Inter, JetBrains_Mono, Manrope } from 'next/font/google'
+import { Cormorant_Garamond, Inter, JetBrains_Mono, Manrope, Unbounded } from 'next/font/google'
 import './globals.css'
 import './restaurant-ui.css'
 import { ThemeProvider, themeInitScript } from '@/components/ui/theme'
@@ -35,6 +35,14 @@ const menuSans = Manrope({
   display: 'swap',
 })
 
+// Mant Uyg'ur guest menu display face. Not preloaded: only that venue's pages use it.
+const mantDisplay = Unbounded({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-mant-display',
+  display: 'swap',
+  preload: false,
+})
+
 export const metadata: Metadata = {
   title: 'BirTapCard — Аналитика',
   description: 'NFC и QR аналитика для заведений Узбекистана',
@@ -65,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="ru"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} ${menuDisplay.variable} ${menuSans.variable} h-full`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${menuDisplay.variable} ${menuSans.variable} ${mantDisplay.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

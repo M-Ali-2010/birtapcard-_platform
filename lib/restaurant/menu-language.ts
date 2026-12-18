@@ -1,4 +1,5 @@
 import type { PublicCategory, PublicProduct, RestaurantOrderStatus } from './types'
+import { MANT_UYGUR_TRANSLATIONS } from './venues/mant-uygur'
 
 export const MENU_COPY = {
   uz: {
@@ -158,19 +159,54 @@ const PLOV_CITY_PRODUCTS: Record<string, { uz: string; en: string }> = {
   'plov-city-item-62': { uz: 'Chortoq · 0,33 l', en: 'Chortoq · 0.33 L' },
 }
 
+// Every venue's uz/en copy in one lookup. Slugs are venue-prefixed, so they cannot collide.
+const CATEGORY_NAMES: Record<string, Partial<Record<MenuLanguage, string>>> = {
+  ...PLOV_CITY_CATEGORIES,
+  ...MANT_UYGUR_TRANSLATIONS.categories,
+}
+
+const PRODUCT_COPY: Record<string, { uz?: string; en?: string; descriptionUz?: string; descriptionEn?: string }> = {
+  ...PLOV_CITY_PRODUCTS,
+  ...MANT_UYGUR_TRANSLATIONS.products,
+}
+
 export function getMenuCategoryName(category: PublicCategory, language: MenuLanguage): string {
   if (language === 'ru') return category.name
-  return PLOV_CITY_CATEGORIES[category.slug]?.[language] ?? category.name
+  return CATEGORY_NAMES[category.slug]?.[language] || category.name
 }
 
 export function getMenuProductName(product: PublicProduct, language: MenuLanguage): string {
-  if (language === 'ru') return product.name
-  return PLOV_CITY_PRODUCTS[product.slug]?.[language] ?? product.name
+  return getMenuProductNameBySlug(product.slug, product.name, language)
 }
 
 export function getMenuProductNameBySlug(slug: string | null | undefined, fallback: string, language: MenuLanguage): string {
   if (!slug || language === 'ru') return fallback
-  return PLOV_CITY_PRODUCTS[slug]?.[language] ?? fallback
+  return PRODUCT_COPY[slug]?.[language] || fallback
+}
+
+/** Dish description in the guest's language, falling back to the Russian database copy. */
+export function getMenuProductDescription(product: Pick<PublicProduct, 'slug' | 'description'>, language: MenuLanguage): string | null {
+  if (language === 'ru') return product.description
+  const copy = PRODUCT_COPY[product.slug]
+  return (language === 'uz' ? copy?.descriptionUz : copy?.descriptionEn) || product.description
+}
+
+const PORTION_UNITS: Record<string, { uz: string; en: string }> = {
+  г: { uz: 'g', en: 'g' },
+  кг: { uz: 'kg', en: 'kg' },
+  мл: { uz: 'ml', en: 'ml' },
+  л: { uz: 'l', en: 'L' },
+  шт: { uz: 'dona', en: 'pcs' },
+}
+
+/** "80 г" → "80 g", "0,5 л" → "0.5 L" in English. Unknown text is returned unchanged. */
+export function localizeMenuPortion(portion: string | null | undefined, language: MenuLanguage): string | null {
+  if (!portion) return null
+  if (language === 'ru') return portion
+  const localized = portion.replace(/(\d)\s*(кг|мл|шт|г|л)\.?(?=$|[\s,;)])/gu, (_match, digit: string, unit: string) => {
+    return `${digit} ${PORTION_UNITS[unit][language]}`
+  })
+  return language === 'en' ? localized.replace(/(\d),(\d)/g, '$1.$2') : localized
 }
 
 export function getMenuStatus(status: RestaurantOrderStatus, language: MenuLanguage): string {

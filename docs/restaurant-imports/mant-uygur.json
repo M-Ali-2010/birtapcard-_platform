@@ -1,0 +1,636 @@
+{
+  "source": {
+    "menu": "https://mantuygur.delever.uz/",
+    "exported_at": "2026-12-18",
+    "currency": "UZS",
+    "note": "Copied from the public Delever delivery menu (prices are the delivery prices). Names and ingredient descriptions in ru/uz/en come from the source; untranslated or misspelled fields were fixed, the compote ingredients copied onto both iced teas were removed, and allergens were derived conservatively from the ingredient lists. Photos were resized to 640 px WebP and self-hosted under public/venues/mant-uygur/."
+  },
+  "restaurant": {
+    "name": "Mant Uyg'ur",
+    "slug": "mant-uygur",
+    "description": {
+      "ru": "Уйгурские манты",
+      "uz": "Uyg‘ur mantilari",
+      "en": "Uyghur manti"
+    },
+    "phone": "+998 97 456 66 33",
+    "address": null,
+    "logo_url": "/venues/mant-uygur/logo.webp",
+    "branches": [
+      {
+        "name": "Mant Rakat",
+        "address": "улица Имама ат-Термези, 31, Ташкент",
+        "hours": "09:00–00:00",
+        "phone": "+998 94 318 31 73"
+      },
+      {
+        "name": "Mant Parkentskiy",
+        "address": "улица Олтинтепа, 183, Ташкент",
+        "hours": "10:00–23:00",
+        "phone": "+998 94 318 31 83"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "slug": "mant-uygur-manty",
+      "source_slug": "manty",
+      "name": {
+        "ru": "Манты",
+        "uz": "Mantilar",
+        "en": "Manti"
+      },
+      "sort_order": 0
+    },
+    {
+      "slug": "mant-uygur-salaty",
+      "source_slug": "salaty",
+      "name": {
+        "ru": "Салаты",
+        "uz": "Salatlar",
+        "en": "Salads"
+      },
+      "sort_order": 1
+    },
+    {
+      "slug": "mant-uygur-sauces",
+      "source_slug": "sauces",
+      "name": {
+        "ru": "Соусы",
+        "uz": "Souslar",
+        "en": "Sauces"
+      },
+      "sort_order": 2
+    },
+    {
+      "slug": "mant-uygur-bread",
+      "source_slug": "bread",
+      "name": {
+        "ru": "Хлеб",
+        "uz": "Non",
+        "en": "Bread"
+      },
+      "sort_order": 3
+    },
+    {
+      "slug": "mant-uygur-napitki",
+      "source_slug": "napitki",
+      "name": {
+        "ru": "Напитки",
+        "uz": "Ichimliklar",
+        "en": "Drinks"
+      },
+      "sort_order": 4
+    },
+    {
+      "slug": "mant-uygur-soki",
+      "source_slug": "soki",
+      "name": {
+        "ru": "Соки",
+        "uz": "Sharbatlar",
+        "en": "Juices"
+      },
+      "sort_order": 5
+    }
+  ],
+  "products": [
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-manti-with-pumpkin",
+      "source_slug": "manti-with-pumpkin",
+      "name": {
+        "uz": "Qovoqli manti",
+        "ru": "Манты с тыквой",
+        "en": "Manti with pumpkin"
+      },
+      "description": {
+        "uz": "Qovoq, piyoz, tuxum, ziravorlar, o‘simlik yog‘i, un, suv",
+        "ru": "Тыква, лук, яйцо, специи, растительный жир, мука, вода",
+        "en": "Pumpkin, onion, egg, spices, vegetable fat, flour, water"
+      },
+      "price_uzs": 9000,
+      "portion": "80 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/manti-with-pumpkin.webp",
+      "source_image": "https://cdn.delever.uz/delever/bebe4b15-d6d6-4342-adab-0e964440be24",
+      "image_bytes": 20506,
+      "sort_order": 0
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-khanum-with-meat",
+      "source_slug": "khanum-with-meat",
+      "name": {
+        "uz": "Go‘shtli xonim",
+        "ru": "Ханум с мясом",
+        "en": "Khanum with meat"
+      },
+      "description": {
+        "uz": "Kartoshka, yog‘, piyoz, un, tuxum, tomat pastasi, ziravorlar, go‘sht",
+        "ru": "Картофель, жир, лук, мука, яйцо, томатная паста, специи, говядина",
+        "en": "Potato, fat, onion, flour, egg, tomato paste, spices, meat"
+      },
+      "price_uzs": 30000,
+      "portion": "300 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/khanum-with-meat.webp",
+      "source_image": "https://cdn.delever.uz/delever/e1cf3575-bcdb-4d17-812d-271836fa9294",
+      "image_bytes": 38846,
+      "sort_order": 1
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-homemade-manty-with-minced-meat",
+      "source_slug": "homemade-manty-with-minced-meat",
+      "name": {
+        "uz": "Qiyma kartoshkali manti",
+        "ru": "Манты по домашнему с фаршем",
+        "en": "Homemade manti with minced meat"
+      },
+      "description": {
+        "uz": "Qo‘y go‘shti, mol go‘shti, kartoshka, dumba, piyoz, un, tuxum, ziravorlar",
+        "ru": "Баранина, говядина, картофель, курдюк, лук, мука, яйцо, специи",
+        "en": "Lamb, beef, potatoes, fat tail, onion, flour, egg, spices"
+      },
+      "price_uzs": 12000,
+      "portion": "80 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/homemade-manty-with-minced-meat.webp",
+      "source_image": "https://cdn.delever.uz/delever/d07ea89f-a8af-4242-9d7a-3fc92dd52920",
+      "image_bytes": 22334,
+      "sort_order": 2
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-manti-with-lamb",
+      "source_slug": "manti-with-lamb",
+      "name": {
+        "uz": "Qo‘y go‘shtli manti",
+        "ru": "Манты с бараниной",
+        "en": "Manti with lamb"
+      },
+      "description": {
+        "uz": "Qo‘y go‘shti, dumba, piyoz, un, tuxum, ziravorlar",
+        "ru": "Баранина, курдюк, лук, мука, яйцо, специи",
+        "en": "Lamb, fat tail, onion, flour, egg, spices"
+      },
+      "price_uzs": 17000,
+      "portion": "80 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/manti-with-lamb.webp",
+      "source_image": "https://cdn.delever.uz/delever/6d94371c-f83a-44ce-94a6-405da3e256bc",
+      "image_bytes": 21996,
+      "sort_order": 3
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-manty-with-beef",
+      "source_slug": "manty-with-beef",
+      "name": {
+        "uz": "Mol go‘shtli manti",
+        "ru": "Манты с говядиной",
+        "en": "Manti with beef"
+      },
+      "description": {
+        "uz": "Mol go‘shti, yog‘, piyoz, un, tuxum, ziravorlar",
+        "ru": "Говядина, жир, лук, мука, яйцо, специи",
+        "en": "Beef, fat, onion, flour, egg, spices"
+      },
+      "price_uzs": 14000,
+      "portion": "80 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/manty-with-beef.webp",
+      "source_image": "https://cdn.delever.uz/delever/457951d1-a9bb-42fe-b3a1-6d359fe74da8",
+      "image_bytes": 21344,
+      "sort_order": 4
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-manti-with-chopped-veal-and-potatoes",
+      "source_slug": "manti-with-chopped-veal-and-potatoes",
+      "name": {
+        "uz": "Mol go‘shti va kartoshkali manti",
+        "ru": "Манты с рубленной телятиной и картофелем",
+        "en": "Manti with chopped veal and potatoes"
+      },
+      "description": {
+        "uz": "Mol go‘shti, kartoshka, piyoz, xamir, ziravorlar",
+        "ru": "Говядина, картофель, лук, тесто, специи",
+        "en": "Beef, potatoes, onions, dough, spices"
+      },
+      "price_uzs": 14000,
+      "portion": "80 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/manti-with-chopped-veal-and-potatoes.webp",
+      "source_image": "https://cdn.delever.uz/delever/d06aa29b-73c9-4a7f-9ec0-f529554e7790",
+      "image_bytes": 20714,
+      "sort_order": 5
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-manti-with-chinese-chives-and-meat",
+      "source_slug": "manti-with-chinese-chives-and-meat",
+      "name": {
+        "uz": "Jusay va go‘shtli manti",
+        "ru": "Манты с джусаем и мясом",
+        "en": "Manti with Chinese chives and meat"
+      },
+      "description": {
+        "uz": "Xitoy hidli piyoz, mol go‘shti, ziravorlar",
+        "ru": "Китайский душистый лук, говядина, специи",
+        "en": "Chinese fragrant onion, beef, spices"
+      },
+      "price_uzs": 12000,
+      "portion": "75 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/manti-with-chinese-chives-and-meat.webp",
+      "source_image": "https://cdn.delever.uz/delever/03e8ad95-114d-49d8-9ac6-2488a24fae9f",
+      "image_bytes": 26000,
+      "sort_order": 6
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-manti-with-potatoes-and-spinach",
+      "source_slug": "manti-with-potatoes-and-spinach",
+      "name": {
+        "uz": "Ismaloq va kartoshkali manti",
+        "ru": "Манты с картофелем и шпинатом",
+        "en": "Manti with potatoes and spinach"
+      },
+      "description": {
+        "uz": "Kartoshka, ismaloq, piyoz, tuxum, un, suv, ziravorlar, o‘simlik yog‘i",
+        "ru": "Картофель, шпинат, лук, яйцо, мука, вода, специи, растительный жир",
+        "en": "Potato, spinach, onion, egg, flour, water, spices, vegetable fat"
+      },
+      "price_uzs": 12000,
+      "portion": "75 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/manti-with-potatoes-and-spinach.webp",
+      "source_image": "https://cdn.delever.uz/delever/3a5b6a97-eea3-4b76-ade7-ff66f5334e56",
+      "image_bytes": 26222,
+      "sort_order": 7
+    },
+    {
+      "category": "mant-uygur-manty",
+      "slug": "mant-uygur-manti-with-beef-and-pumpkin",
+      "source_slug": "manti-with-beef-and-pumpkin",
+      "name": {
+        "uz": "Mol go‘shti va qovoqli manti",
+        "ru": "Манты с говядиной и тыквой",
+        "en": "Manti with beef and pumpkin"
+      },
+      "description": {
+        "uz": "Mol go‘shti, qovoq, ziravorlar, xamir",
+        "ru": "Говядина, тыква, специи, тесто",
+        "en": "Beef, pumpkin, spices, dough"
+      },
+      "price_uzs": 12000,
+      "portion": "75 г",
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "image_url": "/venues/mant-uygur/manti-with-beef-and-pumpkin.webp",
+      "source_image": "https://cdn.delever.uz/delever/9ff7cca5-68e9-49d6-948f-fcc96e34774f",
+      "image_bytes": 28444,
+      "sort_order": 8
+    },
+    {
+      "category": "mant-uygur-salaty",
+      "slug": "mant-uygur-assorted-pickles",
+      "source_slug": "assorted-pickles",
+      "name": {
+        "uz": "Tuzlangan sabzavotlar assortisi",
+        "ru": "Соленое ассорти",
+        "en": "Assorted pickles"
+      },
+      "description": {
+        "uz": "Karam, pomidor, bodring, ziravorlar",
+        "ru": "Капуста, помидоры, огурцы, специи",
+        "en": "Cabbage, tomatoes, cucumbers, spices"
+      },
+      "price_uzs": 15000,
+      "portion": "200 г",
+      "allergens": [],
+      "image_url": "/venues/mant-uygur/assorted-pickles.webp",
+      "source_image": "https://cdn.delever.uz/delever/bde36536-4625-4b33-a828-c369410bcf61",
+      "image_bytes": 34084,
+      "sort_order": 0
+    },
+    {
+      "category": "mant-uygur-salaty",
+      "slug": "mant-uygur-spring-salad",
+      "source_slug": "spring-salad",
+      "name": {
+        "uz": "Bahoriy salat",
+        "ru": "Весенний салат",
+        "en": "Spring salad"
+      },
+      "description": {
+        "uz": "Rediska, smetana, kefir, ko‘katlar, bodring",
+        "ru": "Редиска, сметана, кефир, зелень, огурец",
+        "en": "Radish, sour cream, kefir, greens, cucumber"
+      },
+      "price_uzs": 15000,
+      "portion": "200 г",
+      "allergens": [
+        "milk"
+      ],
+      "image_url": "/venues/mant-uygur/spring-salad.webp",
+      "source_image": "https://cdn.delever.uz/delever/f5fb23b8-8867-416c-accc-cf369df68315",
+      "image_bytes": 34452,
+      "sort_order": 1
+    },
+    {
+      "category": "mant-uygur-salaty",
+      "slug": "mant-uygur-spicy-green-salad",
+      "source_slug": "spicy-green-salad",
+      "name": {
+        "uz": "Achchiq-chuchuk",
+        "ru": "Салат ачичук",
+        "en": "Spicy green salad"
+      },
+      "description": {
+        "uz": "Pamidorlar, piyoz, bodring, ko‘katlar",
+        "ru": "Помидоры, лук, огурец, укроп",
+        "en": "Tomatoes, onion, cucumber, herbs"
+      },
+      "price_uzs": 15000,
+      "portion": "200 г",
+      "allergens": [
+        "spicy"
+      ],
+      "image_url": "/venues/mant-uygur/spicy-green-salad.webp",
+      "source_image": "https://cdn.delever.uz/delever/799c7245-4a7f-46cd-bdfa-93def1f97201",
+      "image_bytes": 39396,
+      "sort_order": 2
+    },
+    {
+      "category": "mant-uygur-sauces",
+      "slug": "mant-uygur-perec-ostryj",
+      "source_slug": "perec-ostryj",
+      "name": {
+        "uz": "Xalapenio",
+        "ru": "Перец острый",
+        "en": "Hot pepper"
+      },
+      "description": {
+        "uz": "",
+        "ru": "",
+        "en": ""
+      },
+      "price_uzs": 5000,
+      "portion": "35 г",
+      "allergens": [
+        "spicy"
+      ],
+      "image_url": "/venues/mant-uygur/perec-ostryj.webp",
+      "source_image": "https://cdn.delever.uz/delever/c3cab9d8-4ab9-491c-9af6-d7ce222c63ed",
+      "image_bytes": 24490,
+      "sort_order": 0
+    },
+    {
+      "category": "mant-uygur-sauces",
+      "slug": "mant-uygur-katyq",
+      "source_slug": "katyq",
+      "name": {
+        "uz": "Qatiq",
+        "ru": "Катык",
+        "en": "Katyq"
+      },
+      "description": {
+        "uz": "Qatiq mahsuloti",
+        "ru": "Кисломолочный продукт",
+        "en": "Fermented milk product"
+      },
+      "price_uzs": 5000,
+      "portion": "100 г",
+      "allergens": [
+        "milk"
+      ],
+      "image_url": "/venues/mant-uygur/katyq.webp",
+      "source_image": "https://cdn.delever.uz/delever/f1d1d7a3-e2d6-4a96-8a84-48aa642511a5",
+      "image_bytes": 15050,
+      "sort_order": 1
+    },
+    {
+      "category": "mant-uygur-sauces",
+      "slug": "mant-uygur-tomato-sauce",
+      "source_slug": "tomato-sauce",
+      "name": {
+        "uz": "Tomatli sous",
+        "ru": "Томатный соус",
+        "en": "Tomato sauce"
+      },
+      "description": {
+        "uz": "Pomidor pastasi, qovurilgan piyoz",
+        "ru": "Томатная паста, луковая поджарка",
+        "en": "Tomato paste, fried onions"
+      },
+      "price_uzs": 5000,
+      "portion": "80 г",
+      "allergens": [],
+      "image_url": "/venues/mant-uygur/tomato-sauce.webp",
+      "source_image": "https://cdn.delever.uz/delever/8369cce7-5896-4fad-8059-488ac63c9975",
+      "image_bytes": 17750,
+      "sort_order": 2
+    },
+    {
+      "category": "mant-uygur-sauces",
+      "slug": "mant-uygur-lozijon-sauce",
+      "source_slug": "lozijon-sauce",
+      "name": {
+        "uz": "Lozijon sousi",
+        "ru": "Соус Лозижон",
+        "en": "Lozijon sauce"
+      },
+      "description": {
+        "uz": "Paprika, achchiq qalampir, sarimsoq, kunjut, o‘simlik moyi",
+        "ru": "Паприка, острый перец, чеснок, кунжут, растительное масло",
+        "en": "Paprika, hot pepper, garlic, sesame, vegetable oil"
+      },
+      "price_uzs": 5000,
+      "portion": "35 г",
+      "allergens": [
+        "spicy"
+      ],
+      "image_url": "/venues/mant-uygur/lozijon-sauce.webp",
+      "source_image": "https://cdn.delever.uz/delever/e087ed21-d079-47c7-a4f7-ddf0928eaaae",
+      "image_bytes": 13714,
+      "sort_order": 3
+    },
+    {
+      "category": "mant-uygur-bread",
+      "slug": "mant-uygur-flatbread",
+      "source_slug": "flatbread",
+      "name": {
+        "uz": "Non",
+        "ru": "Лепёшка",
+        "en": "Flatbread"
+      },
+      "description": {
+        "uz": "Bug‘doy uni, suv, o‘simlik moyi, tuz, xamirturush, shakar",
+        "ru": "Пшеничная мука, вода, растительное масло, соль, дрожжи, сахар",
+        "en": "Wheat flour, water, vegetable oil, salt, yeast, sugar"
+      },
+      "price_uzs": 4000,
+      "portion": "100 г",
+      "allergens": [
+        "gluten"
+      ],
+      "image_url": "/venues/mant-uygur/flatbread.webp",
+      "source_image": "https://cdn.delever.uz/delever/35d48c75-a18c-46e8-bf8f-4aa9af2e701f",
+      "image_bytes": 44754,
+      "sort_order": 1
+    },
+    {
+      "category": "mant-uygur-napitki",
+      "slug": "mant-uygur-compote-05l",
+      "source_slug": "compote-05l",
+      "name": {
+        "uz": "Kompot, 0,5 l",
+        "ru": "Компот, 0,5 л",
+        "en": "Compote, 0.5 L"
+      },
+      "description": {
+        "uz": "Quritilgan mevalar, suv, shakar",
+        "ru": "Сухофрукты, вода, сахар",
+        "en": "Dried fruits, water, sugar"
+      },
+      "price_uzs": 10000,
+      "portion": "0,5 л",
+      "allergens": [],
+      "image_url": "/venues/mant-uygur/compote-05l.webp",
+      "source_image": "https://cdn.delever.uz/delever/f7e4b312-9db7-44ef-bcee-a694f80abd82",
+      "image_bytes": 35392,
+      "sort_order": 0
+    },
+    {
+      "category": "mant-uygur-napitki",
+      "slug": "mant-uygur-compote-1l",
+      "source_slug": "compote-1l",
+      "name": {
+        "uz": "Kompot, 1 l",
+        "ru": "Компот, 1 л",
+        "en": "Compote, 1 L"
+      },
+      "description": {
+        "uz": "Quritilgan mevalar, suv, shakar",
+        "ru": "Сухофрукты, вода, сахар",
+        "en": "Dried fruits, water, sugar"
+      },
+      "price_uzs": 20000,
+      "portion": "1 л",
+      "allergens": [],
+      "image_url": "/venues/mant-uygur/compote-1l.webp",
+      "source_image": "https://cdn.delever.uz/delever/41813cd3-a4a1-430f-979b-53d3ab366055",
+      "image_bytes": 35392,
+      "sort_order": 1
+    },
+    {
+      "category": "mant-uygur-napitki",
+      "slug": "mant-uygur-ice-tea-1-l",
+      "source_slug": "ice-tea-1-l",
+      "name": {
+        "uz": "Muzli choy, 1 l",
+        "ru": "Айс ти, 1 л",
+        "en": "Iced tea, 1 L"
+      },
+      "description": {
+        "uz": "",
+        "ru": "",
+        "en": ""
+      },
+      "price_uzs": 20000,
+      "portion": "1 л",
+      "allergens": [],
+      "image_url": "/venues/mant-uygur/ice-tea-1-l.webp",
+      "source_image": "https://cdn.delever.uz/delever/a899b55a-21c2-428f-ad94-530f7e117a5f",
+      "image_bytes": 35594,
+      "sort_order": 2
+    },
+    {
+      "category": "mant-uygur-napitki",
+      "slug": "mant-uygur-iced-tea-05-l",
+      "source_slug": "iced-tea-05-l",
+      "name": {
+        "uz": "Muzli choy, 0,5 l",
+        "ru": "Айс ти, 0,5 л",
+        "en": "Iced tea, 0.5 L"
+      },
+      "description": {
+        "uz": "",
+        "ru": "",
+        "en": ""
+      },
+      "price_uzs": 10000,
+      "portion": "0,5 л",
+      "allergens": [],
+      "image_url": "/venues/mant-uygur/iced-tea-05-l.webp",
+      "source_image": "https://cdn.delever.uz/delever/b2bda35b-23f7-4f9c-a526-eed838dd55f9",
+      "image_bytes": 35594,
+      "sort_order": 3
+    },
+    {
+      "category": "mant-uygur-soki",
+      "slug": "mant-uygur-granatovyj-sok",
+      "source_slug": "granatovyj-sok",
+      "name": {
+        "uz": "Anor sharbati",
+        "ru": "Гранатовый сок",
+        "en": "Pomegranate juice"
+      },
+      "description": {
+        "uz": "",
+        "ru": "",
+        "en": ""
+      },
+      "price_uzs": 35000,
+      "portion": "330 мл",
+      "allergens": [],
+      "image_url": "/venues/mant-uygur/granatovyj-sok.webp",
+      "source_image": "https://cdn.delever.uz/delever/d59b0d96-f50b-430e-a2ec-0c56ded9142b",
+      "image_bytes": 25128,
+      "sort_order": 0
+    }
+  ],
+  "not_imported": [
+    {
+      "source_slug": "posuda-s-soboj",
+      "name": "Посуда с собой",
+      "price_uzs": 3000,
+      "reason": "takeaway packaging fee, not a dish for a table order"
+    }
+  ],
+  "database": {
+    "migration": "supabase/migrations/20261218090000_mant_uygur_menu.sql",
+    "status": "draft until published in /restaurant-admin/platform",
+    "tables": [
+      "1"
+    ]
+  }
+}
