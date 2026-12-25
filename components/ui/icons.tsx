@@ -34,6 +34,7 @@ const PATHS: Record<string, ReactNode> = {
   chevronRight: <><path d="m9 5 7 7-7 7" /></>,
   chevronDown: <><path d="m5 9 7 7 7-7" /></>,
   chevronLeft: <><path d="m15 5-7 7 7 7" /></>,
+  phone: <><path d="M8.6 4H5.8A1.8 1.8 0 0 0 4 5.9C4.6 13.4 10.6 19.4 18.1 20a1.8 1.8 0 0 0 1.9-1.8v-2.8a1.2 1.2 0 0 0-.8-1.1l-3.1-1.1a1.2 1.2 0 0 0-1.3.3l-1.2 1.3a11.6 11.6 0 0 1-4.4-4.4l1.3-1.2a1.2 1.2 0 0 0 .3-1.3L9.7 4.8A1.2 1.2 0 0 0 8.6 4Z" /></>,
   arrowUp: <><path d="M12 20V5" /><path d="m5.5 11.5 6.5-6.5 6.5 6.5" /></>,
   arrowDown: <><path d="M12 4v15" /><path d="m5.5 12.5 6.5 6.5 6.5-6.5" /></>,
   arrowRight: <><path d="M4 12h15" /><path d="m12.5 5.5 6.5 6.5-6.5 6.5" /></>,

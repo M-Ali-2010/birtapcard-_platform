@@ -81,8 +81,42 @@
   text-align: center;
 }
 
+.topline {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .languages {
   display: flex;
+  /* the letters, not the button around them, line up with the page edge */
+  margin-left: -12px;
+}
+
+.callTop {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px 0 13px;
+  border-radius: 14px;
+  background: rgba(85, 182, 232, 0.18);
+  color: var(--di-white);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.callTop svg {
+  color: var(--di-sky);
+}
+
+.callNumber {
+  display: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .languages button {
@@ -116,6 +150,7 @@
 .lockup {
   display: grid;
   justify-items: center;
+  margin-top: 4px;
 }
 
 .emblem {
@@ -778,20 +813,37 @@
   line-height: 1.45;
 }
 
+.listActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.callButton,
 .sendButton {
   display: flex;
-  width: 100%;
   min-height: 54px;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 16px;
-  border: 0;
+  gap: 9px;
+  border: 1px solid var(--di-navy);
   border-radius: 18px;
-  background: var(--di-navy);
-  color: var(--di-white);
   font-size: 16px;
   font-weight: 700;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.callButton {
+  background: var(--di-navy);
+  color: var(--di-white);
+}
+
+.sendButton {
+  border-color: var(--di-silver);
+  background: var(--di-white);
+  color: var(--di-navy);
 }
 
 .listFoot .quietButton {
@@ -953,6 +1005,26 @@
   font-weight: 600;
 }
 
+.footerCall {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 14px;
+  padding: 0 22px 0 19px;
+  border-radius: 18px;
+  background: var(--di-white);
+  color: var(--di-navy);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.footerCall svg {
+  color: var(--di-blue);
+}
+
 .credit {
   margin-top: 12px;
   font-size: 12.5px;
@@ -982,6 +1054,17 @@
     padding: 0 13px;
     font-size: 14px;
   }
+
+  .languages button {
+    min-width: 46px;
+    padding: 0 8px;
+  }
+
+  .callButton,
+  .sendButton {
+    gap: 7px;
+    font-size: 15px;
+  }
 }
 
 /* ---------- Tablets ---------- */
@@ -989,6 +1072,14 @@
 @media (min-width: 640px) {
   .page {
     --gutter: 32px;
+  }
+
+  .callWord {
+    display: none;
+  }
+
+  .callNumber {
+    display: inline;
   }
 
   .navInner {
@@ -1024,7 +1115,7 @@
 
   .heroInner {
     grid-template-areas:
-      'lockup languages'
+      'lockup topline'
       'lockup title'
       'lockup search';
     grid-template-columns: minmax(0, 1fr) 460px;
@@ -1032,12 +1123,16 @@
     text-align: left;
   }
 
-  .languages {
-    grid-area: languages;
-    justify-self: end;
+  .topline {
+    grid-area: topline;
+  }
+
+  .callTop {
+    font-size: 15px;
   }
 
   .lockup {
+    margin-top: 0;
     grid-area: lockup;
     grid-auto-flow: column;
     align-items: center;

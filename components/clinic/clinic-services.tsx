@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/ui/icons'
 import { CLINIC_COPY, LANGUAGE_NAMES, SERVICE_COUNT } from '@/lib/clinic/copy'
-import { DIAMOND_INFINITY_SECTIONS as SECTIONS } from '@/lib/clinic/diamond-infinity'
+import { DIAMOND_INFINITY_PHONE as PHONE, DIAMOND_INFINITY_SECTIONS as SECTIONS } from '@/lib/clinic/diamond-infinity'
 import {
   CLINIC_LANGUAGES,
   countLabel,
@@ -63,6 +63,24 @@ function Gem() {
         <path className={styles.gemCheck} d="m11.4 16.3 3.3 3.3 6.1-6.7" />
       </g>
     </svg>
+  )
+}
+
+/** Opens the dialler. The number is always in the accessible name, even where only a word shows. */
+function CallLink({
+  language,
+  className,
+  children,
+}: {
+  language: ClinicLanguage
+  className: string
+  children: React.ReactNode
+}) {
+  return (
+    <a className={className} href={`tel:${PHONE.dial}`} aria-label={`${CLINIC_COPY[language].callClinic}: ${PHONE.shown}`}>
+      <Icon name="phone" size={18} />
+      {children}
+    </a>
   )
 }
 
@@ -231,10 +249,15 @@ function PatientList({
         <p className={styles.listNote}>
           {copy.showAtDesk} {copy.finalPrice}
         </p>
-        <button type="button" className={styles.sendButton} onClick={onSend}>
-          <Icon name={sendState === 'copied' ? 'check' : canShare ? 'share' : 'copy'} size={18} />
-          {sendState === 'copied' ? copy.copied : canShare ? copy.send : copy.copy}
-        </button>
+        <div className={styles.listActions}>
+          <CallLink language={language} className={styles.callButton}>
+            {copy.call}
+          </CallLink>
+          <button type="button" className={styles.sendButton} onClick={onSend}>
+            <Icon name={sendState === 'copied' ? 'check' : canShare ? 'share' : 'copy'} size={18} />
+            {sendState === 'copied' ? copy.copied : canShare ? copy.send : copy.copy}
+          </button>
+        </div>
         {sendState === 'failed' && <p className={styles.listNote}>{copy.copyFailed}</p>}
         <button type="button" className={styles.quietButton} onClick={onRemoveAll}>
           {copy.removeAll}
@@ -392,19 +415,25 @@ export default function ClinicServices() {
     <main className={styles.page} lang={language} data-own-languages data-has-list={lines.length > 0 || undefined}>
       <header className={styles.hero}>
         <div className={styles.heroInner}>
-          <div className={styles.languages} role="group" aria-label={copy.language}>
-            {CLINIC_LANGUAGES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                lang={option}
-                aria-label={LANGUAGE_NAMES[option].full}
-                aria-pressed={language === option}
-                onClick={() => chooseLanguage(option)}
-              >
-                {LANGUAGE_NAMES[option].short}
-              </button>
-            ))}
+          <div className={styles.topline}>
+            <div className={styles.languages} role="group" aria-label={copy.language}>
+              {CLINIC_LANGUAGES.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  lang={option}
+                  aria-label={LANGUAGE_NAMES[option].full}
+                  aria-pressed={language === option}
+                  onClick={() => chooseLanguage(option)}
+                >
+                  {LANGUAGE_NAMES[option].short}
+                </button>
+              ))}
+            </div>
+            <CallLink language={language} className={styles.callTop}>
+              <span className={styles.callWord}>{copy.call}</span>
+              <span className={styles.callNumber}>{PHONE.shown}</span>
+            </CallLink>
           </div>
 
           <p className={styles.lockup} lang="en">
@@ -562,6 +591,9 @@ export default function ClinicServices() {
         <p className={styles.footerName} lang="en">
           Diamond Infinity Medical Clinic
         </p>
+        <CallLink language={language} className={styles.footerCall}>
+          {PHONE.shown}
+        </CallLink>
         <p>
           {copy.finalPrice} {copy.advice}
         </p>

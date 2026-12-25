@@ -21,6 +21,9 @@ type ClinicCopy = {
   more: (name: string) => string
   remove: (name: string) => string
   total: string
+  /** Fits a button; `callClinic` is the full phrase for screen readers. */
+  call: string
+  callClinic: string
   send: string
   copy: string
   copied: string
@@ -66,9 +69,11 @@ export const CLINIC_COPY: Record<ClinicLanguage, ClinicCopy> = {
     more: (name) => `Увеличить количество: ${name}`,
     remove: (name) => `Убрать из списка: ${name}`,
     total: 'Итого',
-    send: 'Отправить список',
-    copy: 'Скопировать список',
-    copied: 'Список скопирован',
+    call: 'Позвонить',
+    callClinic: 'Позвонить в клинику',
+    send: 'Отправить',
+    copy: 'Скопировать',
+    copied: 'Скопировано',
     copyFailed: 'Не получилось скопировать. Покажите этот экран администратору.',
     removeAll: 'Убрать всё',
     restore: 'Вернуть список',
@@ -97,9 +102,11 @@ export const CLINIC_COPY: Record<ClinicLanguage, ClinicCopy> = {
     more: (name) => `Sonini oshirish: ${name}`,
     remove: (name) => `Ro‘yxatdan olib tashlash: ${name}`,
     total: 'Jami',
-    send: 'Ro‘yxatni yuborish',
-    copy: 'Ro‘yxatdan nusxa olish',
-    copied: 'Ro‘yxat nusxalandi',
+    call: 'Qo‘ng‘iroq',
+    callClinic: 'Klinikaga qo‘ng‘iroq qilish',
+    send: 'Yuborish',
+    copy: 'Nusxa olish',
+    copied: 'Nusxalandi',
     copyFailed: 'Nusxa olib bo‘lmadi. Bu ekranni administratorga ko‘rsating.',
     removeAll: 'Hammasini olib tashlash',
     restore: 'Ro‘yxatni qaytarish',
@@ -128,9 +135,11 @@ export const CLINIC_COPY: Record<ClinicLanguage, ClinicCopy> = {
     more: (name) => `Increase quantity: ${name}`,
     remove: (name) => `Remove from list: ${name}`,
     total: 'Total',
-    send: 'Send the list',
-    copy: 'Copy the list',
-    copied: 'List copied',
+    call: 'Call',
+    callClinic: 'Call the clinic',
+    send: 'Send',
+    copy: 'Copy',
+    copied: 'Copied',
     copyFailed: 'Couldn’t copy. Show this screen to the receptionist.',
     removeAll: 'Remove all',
     restore: 'Restore the list',

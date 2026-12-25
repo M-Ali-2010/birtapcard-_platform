@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CLINIC_COPY, SERVICE_COUNT } from '../../lib/clinic/copy'
-import { DIAMOND_INFINITY_SECTIONS as SECTIONS } from '../../lib/clinic/diamond-infinity'
+import { DIAMOND_INFINITY_PHONE, DIAMOND_INFINITY_SECTIONS as SECTIONS } from '../../lib/clinic/diamond-infinity'
 import {
   allServices,
   CLINIC_LANGUAGES,
@@ -65,6 +65,11 @@ describe('Diamond Infinity price list', () => {
     expect(JSON.stringify(SECTIONS)).not.toContain("'")
     expect(Object.keys(CLINIC_COPY.uz)).toEqual(Object.keys(CLINIC_COPY.ru))
     expect(Object.keys(CLINIC_COPY.en)).toEqual(Object.keys(CLINIC_COPY.ru))
+  })
+
+  it('dials the same number it shows', () => {
+    expect(DIAMOND_INFINITY_PHONE.shown.replace(/[^+\d]/g, '')).toBe(DIAMOND_INFINITY_PHONE.dial)
+    expect(DIAMOND_INFINITY_PHONE.dial).toMatch(/^\+998\d{9}$/)
   })
 
   it('counts only what the clinic sells by the piece', () => {

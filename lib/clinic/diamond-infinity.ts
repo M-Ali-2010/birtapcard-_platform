@@ -1,5 +1,11 @@
 import type { ServiceSection } from './services'
 
+/** The clinic's number for patients: as dialled and as shown (with non-breaking spaces). */
+export const DIAMOND_INFINITY_PHONE = {
+  dial: '+998940904411',
+  shown: '+998\u00a094\u00a0090\u00a044\u00a011',
+} as const
+
 /**
  * Diamond Infinity Medical Clinic: services and prices for /diamond-infinity.
  *
