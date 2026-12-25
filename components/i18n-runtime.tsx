@@ -13,6 +13,8 @@ import { EN, EN_PATTERNS, EN_WORDS } from '@/lib/i18n/en'
 export type Lang = 'ru' | 'en'
 const KEY = 'btc:lang'
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt']
+/** Гостевые страницы со своим переключателем языка помечены этим атрибутом: их не трогаем. */
+const OWN_LANGUAGES = '[data-own-languages]'
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void }
 const LangCtx = createContext<Ctx>({ lang: 'ru', setLang: () => {} })
@@ -52,6 +54,8 @@ function translateText(raw: string): string | null {
 }
 
 function translateNode(node: Node) {
+  const host = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement
+  if (host?.closest(OWN_LANGUAGES)) return
   if (node.nodeType === Node.TEXT_NODE) {
     const t = translateText(node.nodeValue ?? '')
     if (t !== null && t !== node.nodeValue) node.nodeValue = t
@@ -64,7 +68,10 @@ function translateNode(node: Node) {
     const v = el.getAttribute(a)
     if (v) { const t = translateText(v); if (t !== null && t !== v) el.setAttribute(a, t) }
   }
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => {
+    if (n.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT
+    return (n as Element).matches(OWN_LANGUAGES) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP
+  })
   let n: Node | null
   while ((n = walker.nextNode())) {
     const t = translateText(n.nodeValue ?? '')
@@ -72,6 +79,7 @@ function translateNode(node: Node) {
   }
   // вложенные элементы с атрибутами
   el.querySelectorAll(ATTRS.map(a => `[${a}]`).join(',')).forEach(child => {
+    if (child.closest(OWN_LANGUAGES)) return
     for (const a of ATTRS) {
       const v = child.getAttribute(a)
       if (v) { const t = translateText(v); if (t !== null && t !== v) child.setAttribute(a, t) }

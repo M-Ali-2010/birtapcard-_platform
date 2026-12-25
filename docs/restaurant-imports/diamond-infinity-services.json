@@ -1,0 +1,461 @@
+{
+  "clinic": "Diamond Infinity Medical Clinic",
+  "page": "/diamond-infinity",
+  "received_at": "2026-12-25",
+  "currency": "UZS",
+  "note": "Every line of the three sources, spelled as received, with the price the page uses and the services it became. Where the sources gave different prices, the clinic's message and the printed list win over the software; the differences were reported to the owner. Obvious misspellings («Инсилин», «Гликриновый», «Электрофарез») are corrected on the page. tests/unit/clinic-services.test.ts checks this file against lib/clinic/diamond-infinity.ts in both directions.",
+  "sources": [
+    {
+      "id": "message",
+      "what": "Message from the clinic: doctors and the Kegel chair",
+      "lines": [
+        {
+          "text": "Акушер-гинеколог",
+          "price_uzs": 150000,
+          "services": [
+            "obgyn"
+          ]
+        },
+        {
+          "text": "Онко-гинеколог",
+          "price_uzs": 150000,
+          "services": [
+            "gyn-oncologist"
+          ]
+        },
+        {
+          "text": "Педиатр",
+          "price_uzs": 150000,
+          "services": [
+            "pediatrician"
+          ]
+        },
+        {
+          "text": "Уролог",
+          "price_uzs": 150000,
+          "services": [
+            "urologist"
+          ]
+        },
+        {
+          "text": "Стоматолог",
+          "price_uzs": 150000,
+          "services": [
+            "dentist"
+          ]
+        },
+        {
+          "text": "Офтальмолог",
+          "price_uzs": 150000,
+          "services": [
+            "ophthalmologist"
+          ]
+        },
+        {
+          "text": "Кресло Кегеля: 15 минут",
+          "price_uzs": 150000,
+          "services": [
+            "kegel-chair"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "printed-list",
+      "what": "Printed price list «Прайс»",
+      "lines": [
+        {
+          "text": "Общий анализ крови",
+          "price_uzs": 100000,
+          "services": [
+            "cbc"
+          ]
+        },
+        {
+          "text": "Общий анализ мочи",
+          "price_uzs": 80000,
+          "services": [
+            "urinalysis"
+          ]
+        },
+        {
+          "text": "Биохимия крови, одна позиция",
+          "price_uzs": 50000,
+          "services": [
+            "biochemistry"
+          ]
+        },
+        {
+          "text": "Гормоны, одна позиция",
+          "price_uzs": 150000,
+          "services": [
+            "hormones"
+          ]
+        },
+        {
+          "text": "ТОРЧ, одна позиция",
+          "price_uzs": 150000,
+          "services": [
+            "torch"
+          ]
+        },
+        {
+          "text": "Спермограмма",
+          "price_uzs": 150000,
+          "services": [
+            "spermogram"
+          ]
+        },
+        {
+          "text": "Гепатит А Б С",
+          "price_uzs": 150000,
+          "services": [
+            "hepatitis-a",
+            "hepatitis-b",
+            "hepatitis-c"
+          ]
+        },
+        {
+          "text": "Мазок",
+          "price_uzs": 75000,
+          "services": [
+            "smear"
+          ]
+        },
+        {
+          "text": "ХГЧ",
+          "price_uzs": 250000,
+          "services": [
+            "hcg"
+          ]
+        },
+        {
+          "text": "Гр.крови",
+          "price_uzs": 100000,
+          "services": [
+            "blood-group"
+          ]
+        },
+        {
+          "text": "ВИЧ-СПИД",
+          "price_uzs": 200000,
+          "services": [
+            "hiv"
+          ]
+        },
+        {
+          "text": "Ревмопроба",
+          "price_uzs": 340000,
+          "services": [
+            "rheumatic"
+          ]
+        },
+        {
+          "text": "Свёрт",
+          "price_uzs": 50000,
+          "services": [
+            "clotting"
+          ]
+        },
+        {
+          "text": "Сифилис",
+          "price_uzs": 150000,
+          "services": [
+            "syphilis"
+          ]
+        },
+        {
+          "text": "Грибок",
+          "price_uzs": 150000,
+          "services": [
+            "fungus"
+          ]
+        },
+        {
+          "text": "Вит.Д",
+          "price_uzs": 180000,
+          "services": [
+            "vitamin-d"
+          ]
+        },
+        {
+          "text": "Ферритин",
+          "price_uzs": 200000,
+          "services": [
+            "ferritin"
+          ]
+        },
+        {
+          "text": "Инсилин",
+          "price_uzs": 150000,
+          "services": [
+            "insulin"
+          ]
+        },
+        {
+          "text": "Вит. Б12",
+          "price_uzs": 160000,
+          "services": [
+            "vitamin-b12"
+          ]
+        },
+        {
+          "text": "Гликриновый гемоглобин",
+          "price_uzs": 155000,
+          "services": [
+            "hba1c"
+          ]
+        },
+        {
+          "text": "Коагулограмма",
+          "price_uzs": 100000,
+          "services": [
+            "coagulogram"
+          ]
+        },
+        {
+          "text": "УЗИ, один орган",
+          "price_uzs": 100000,
+          "services": [
+            "us-thyroid",
+            "us-breast",
+            "us-liver",
+            "us-pancreas",
+            "us-kidneys",
+            "us-uterus"
+          ]
+        },
+        {
+          "text": "Электрофарез",
+          "price_uzs": 150000,
+          "services": [
+            "electrophoresis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "what": "Service tiles in the clinic's software",
+      "lines": [
+        {
+          "text": "TORCH инфекции",
+          "price_uzs": 150000,
+          "services": [
+            "torch"
+          ]
+        },
+        {
+          "text": "Бачадон текшируви",
+          "price_uzs": 100000,
+          "services": [
+            "us-uterus"
+          ]
+        },
+        {
+          "text": "Биохимия крови",
+          "price_uzs": 50000,
+          "services": [
+            "biochemistry"
+          ]
+        },
+        {
+          "text": "Бўйрак текшируви",
+          "price_uzs": 100000,
+          "services": [
+            "us-kidneys"
+          ]
+        },
+        {
+          "text": "ВИЧ\\СПИД",
+          "price_uzs": 200000,
+          "services": [
+            "hiv"
+          ]
+        },
+        {
+          "text": "Гепатит B",
+          "price_uzs": 150000,
+          "services": [
+            "hepatitis-b"
+          ]
+        },
+        {
+          "text": "Гепатит C",
+          "price_uzs": 150000,
+          "services": [
+            "hepatitis-c"
+          ]
+        },
+        {
+          "text": "Гинеколог куриги",
+          "price_uzs": 150000,
+          "services": [
+            "obgyn"
+          ]
+        },
+        {
+          "text": "Гормоны в крови",
+          "price_uzs": 150000,
+          "services": [
+            "hormones"
+          ]
+        },
+        {
+          "text": "Группа и резус крови",
+          "price_uzs": 100000,
+          "services": [
+            "blood-group"
+          ]
+        },
+        {
+          "text": "Дерматолог кўриги",
+          "price_uzs": 100000,
+          "services": [
+            "dermatologist"
+          ]
+        },
+        {
+          "text": "Жигар ва ўт қопи",
+          "price_uzs": 100000,
+          "services": [
+            "us-liver"
+          ]
+        },
+        {
+          "text": "Капельница",
+          "price_uzs": 150000,
+          "services": [
+            "iv-drip"
+          ]
+        },
+        {
+          "text": "Кольпоскопия",
+          "price_uzs": 250000,
+          "services": [
+            "colposcopy"
+          ]
+        },
+        {
+          "text": "Конизация",
+          "price_uzs": 2000000,
+          "services": [
+            "conization"
+          ]
+        },
+        {
+          "text": "Криодеструкция",
+          "price_uzs": 500000,
+          "services": [
+            "cryodestruction"
+          ]
+        },
+        {
+          "text": "Кўкрак текшируви",
+          "price_uzs": 100000,
+          "services": [
+            "us-breast"
+          ]
+        },
+        {
+          "text": "Қалқонсимон без",
+          "price_uzs": 100000,
+          "services": [
+            "us-thyroid"
+          ]
+        },
+        {
+          "text": "Мазок",
+          "price_uzs": 75000,
+          "services": [
+            "smear"
+          ]
+        },
+        {
+          "text": "Маммолог кўриги",
+          "price_uzs": 150000,
+          "services": [
+            "mammologist"
+          ]
+        },
+        {
+          "text": "Общий анализ крови",
+          "price_uzs": 100000,
+          "services": [
+            "cbc"
+          ]
+        },
+        {
+          "text": "Общий анализ мочи",
+          "price_uzs": 80000,
+          "services": [
+            "urinalysis"
+          ]
+        },
+        {
+          "text": "Отолоринголог кўриги",
+          "price_uzs": 150000,
+          "services": [
+            "ent"
+          ]
+        },
+        {
+          "text": "Ошқозон ости бези",
+          "price_uzs": 100000,
+          "services": [
+            "us-pancreas"
+          ]
+        },
+        {
+          "text": "Педиатр кўриги",
+          "price_uzs": 150000,
+          "services": [
+            "pediatrician"
+          ]
+        },
+        {
+          "text": "Плазмолифтинг",
+          "price_uzs": 500000,
+          "services": [
+            "plasmolifting"
+          ]
+        },
+        {
+          "text": "Спермограмма",
+          "price_uzs": 150000,
+          "services": [
+            "spermogram"
+          ]
+        },
+        {
+          "text": "Умумий УЗИ",
+          "price_uzs": 150000,
+          "services": [
+            "us-general"
+          ]
+        },
+        {
+          "text": "Фоликулалар",
+          "price_uzs": 50000,
+          "services": [
+            "us-follicles"
+          ]
+        },
+        {
+          "text": "ХГЧ",
+          "price_uzs": 250000,
+          "services": [
+            "hcg"
+          ]
+        },
+        {
+          "text": "Хирург кўриги",
+          "price_uzs": 100000,
+          "services": [
+            "surgeon"
+          ]
+        }
+      ]
+    }
+  ]
+}
